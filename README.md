@@ -18,16 +18,25 @@
 
 **未移植（原版中已显式隔离）**：云同步、商城兑换、社区论坛、在线更新、遥测、开发者门户、MCP、游戏注入。
 
-## Shizuku / 无线 ADB 授权（计时必需）
+## 界面与屏幕方向
 
-Android 沙盒不允许普通 App 读取其他 App 进程，因此计时与可靠拉起依赖 Shizuku 借用 shell 身份：
+- 固定横屏（`sensorLandscape`），对应原版 1360×768 宽屏窗口布局。
+- 全屏使用上游 `Assets/bg.png` 背景图 + 半透明遮罩，左侧 NavigationView 风格侧边栏，首页为轮播 Banner + 快捷启动 + 官方资讯双栏，卡片沿用原版 Acrylic 半透明配色。
+- 全局字体 MiSans（小米官方许可协议见 `res/raw/misans_license.pdf`）。
 
-1. 手机开启「开发者选项 → 无线调试」。
-2. 安装并打开 Shizuku，通过「无线调试」启动并按提示授权。
-3. 在本应用「游戏」页点击「请求 Shizuku 授权」，随后可点击「后台保活」。
-4. 选择游戏包名后点「启动游戏」，前台服务会每 5 秒用 `dumpsys activity activities` 验证前台包名，只累计可证实的时段。
+## Shizuku / Axeron / 无线 ADB 授权（计时必需）
 
-无线调试授权在手机重启后通常需要重新配对。不授权时启动与界面仍可用，但无法自动统计时长。
+Android 沙盒不允许普通 App 读取其他 App 进程，因此计时与可靠拉起依赖 shell 身份；应用已声明 `moe.shizuku.manager.permission.API_V23`（Shizuku-API 与 AxManager 的连接前提）。
+
+**使用 Axeron（AxManager）接管：**
+1. Axeron 中开启「设置 → AX-权限接管」，并确保服务以 ADB/shell 或 root 运行中。
+2. 在 Axeron「特权」页允许「芙芙启动器」（`com.fufu.launcher`）；若开启 **AX-Stealth Mode**，未允许的应用完全拿不到 binder 也不会弹窗，必须在此手动允许。
+3. Axeron 3.0 的授权绑定到**签名证书**：更换签名或以新密钥重装后需要重新允许；后续同证书覆盖升级无需再授权。
+4. 在本应用「游戏」页点击「请求授权」，或直接在「设置」页查看连接诊断（版本 / uid / 授权状态）。
+
+**使用 Shizuku：** 开启「开发者选项 → 无线调试」，在 Shizuku 中授权本应用即可；无线调试在手机重启后通常需要重新配对。
+
+授权后选择游戏包名点「启动游戏」，前台服务每 5 秒用 `dumpsys activity activities` 验证前台包名，只累计可证实的时段；不授权时界面可用，但无法自动统计时长。
 
 ## 构建与正式签名
 

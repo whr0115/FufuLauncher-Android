@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -50,11 +49,11 @@ fun GameScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
         item {
             Text("游戏管理", style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(6.dp))
-            Card(Modifier.fillMaxWidth()) {
+            FufuCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Shizuku 状态：${if (authorized) "已授权（可精确计时）" else "未授权"}")
                     if (!authorized) {
-                        Text("开启手机「开发者选项 → 无线调试」，在 Shizuku 中授权后即可读取前台游戏与精确计时。",
+                        Text("使用 Axeron 接管时：确认「设置 → AX-权限接管」已开启，并在 Axeron「特权」页允许「芙芙启动器」（AX 隐身模式下必须手动允许）；使用 Shizuku 时在其授权页允许本应用。授权后可读取前台游戏并精确计时。",
                             style = MaterialTheme.typography.bodySmall)
                         Button(onClick = onRequestShizuku, Modifier.fillMaxWidth()) { Text("请求 Shizuku 授权") }
                     }
@@ -70,7 +69,7 @@ fun GameScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
             }
         }
         item {
-            Card(Modifier.fillMaxWidth()) {
+            FufuCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("目标游戏包名", style = MaterialTheme.typography.titleMedium)
                     OutlinedTextField(value = pkg, onValueChange = {
@@ -93,7 +92,7 @@ fun GameScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
         }
         item { Text("本机已安装应用（点击选择）", style = MaterialTheme.typography.titleMedium) }
         items(installed) { name ->
-            Card(Modifier.fillMaxWidth().padding(vertical = 2.dp)
+            FufuCard(Modifier.fillMaxWidth().padding(vertical = 2.dp)
                 .clickable {
                     pkg = name; prefs.selectedGamePackage = name
                 }) {

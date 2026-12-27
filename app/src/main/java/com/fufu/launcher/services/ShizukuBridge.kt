@@ -31,6 +31,18 @@ object ShizukuBridge {
         runCatching { Shizuku.requestPermission(REQ_CODE) }.onFailure { onResult(false) }
     }
 
+    /** Diagnostic string shown in Settings to distinguish Axeron/Shizuku connection state. */
+    fun diagnostic(): String {
+        if (!isAvailable()) {
+            return "未连接：未收到 ADB 服务 binder（检查 Axeron「AX-权限接管」与「特权」授权）"
+        }
+        return runCatching {
+            "已连接 · 版本 ${Shizuku.getVersion()} · uid ${Shizuku.getUid()} · ${
+                if (hasPermission()) "已授权" else "待授权"
+            }"
+        }.getOrDefault("已连接 · 状态读取失败")
+    }
+
     fun shell(command: String): String {
         if (!hasPermission()) return ""
         val binder = Shizuku.getBinder() ?: return ""

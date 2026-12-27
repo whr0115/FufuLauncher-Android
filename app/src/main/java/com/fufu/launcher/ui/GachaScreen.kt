@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,7 +51,7 @@ fun GachaScreen() {
         }
         item {
             val stat = GachaService.analyze(items)
-            Card(Modifier.fillMaxWidth()) {
+            FufuCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("总览", style = MaterialTheme.typography.titleMedium)
                     Text("总抽数 ${stat.total} · 五星 ${stat.fiveStars} · 平均 ${"%.1f".format(stat.avgPulls)} 抽 · 最高保底 ${stat.maxPity}")
@@ -62,7 +61,7 @@ fun GachaScreen() {
         items(GachaService.poolNames().toList()) { (type, name) ->
             val stat = GachaService.analyze(items, type)
             if (stat.total > 0) {
-                Card(Modifier.fillMaxWidth()) {
+                FufuCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text(name, style = MaterialTheme.typography.titleMedium)
                         Text("${stat.total} 抽 · 五星 ${stat.fiveStars} · 平均 ${"%.1f".format(stat.avgPulls)} 抽 · 最高保底 ${stat.maxPity}")

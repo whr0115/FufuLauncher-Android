@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -64,7 +63,7 @@ fun AccountScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
     ) {
         item {
             Text("账号与统计", style = MaterialTheme.typography.headlineMedium)
-            Card(Modifier.fillMaxWidth()) {
+            FufuCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("米游社 Cookie", style = MaterialTheme.typography.titleMedium)
                     OutlinedTextField(value = cookieInput, onValueChange = { cookieInput = it },
@@ -82,7 +81,7 @@ fun AccountScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
             }
         }
         item {
-            Card(Modifier.fillMaxWidth()) {
+            FufuCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("签到与便笺", style = MaterialTheme.typography.titleMedium)
                     Button(onClick = {
@@ -113,7 +112,7 @@ fun AccountScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
             }
         }
         item {
-            Card(Modifier.fillMaxWidth()) {
+            FufuCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Text("本地游玩时长", style = MaterialTheme.typography.titleMedium)
                     Text("累计：${store.formatDuration(store.totalSeconds())}")
