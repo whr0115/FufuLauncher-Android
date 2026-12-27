@@ -75,6 +75,7 @@ private fun rememberNetworkBitmap(url: String?): ImageBitmap? {
 
 @Composable
 fun HomeScreen(prefs: Preferences) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val feed = remember { FeedService() }
     var items by remember { mutableStateOf<List<FeedItem>>(emptyList()) }
     var codes by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -87,8 +88,16 @@ fun HomeScreen(prefs: Preferences) {
             val c = feed.fetchRedeemCodes(prefs.useOversea)
             items = a.getOrDefault(emptyList()) + b.getOrDefault(emptyList())
             codes = c.getOrDefault(emptyList())
-            status = if (items.isEmpty()) "暂无网络或官方内容不可用（离线模式）"
-            else "共 ${items.size} 条官方内容"
+            val errors = listOfNotNull(a.exceptionOrNull(), b.exceptionOrNull(), c.exceptionOrNull())
+            status = when {
+                items.isEmpty() && errors.size == 3 ->
+                    "无法连接官方接口，请检查网络（${errors.first().javaClass.simpleName}）"
+                items.isEmpty() && errors.isNotEmpty() ->
+                    "官方内容获取失败（${errors.first().javaClass.simpleName}）"
+                items.isEmpty() -> "官方内容暂时为空"
+                errors.isNotEmpty() -> "共 ${items.size} 条官方内容 · 部分接口未响应"
+                else -> "共 ${items.size} 条官方内容 · 已联网"
+            }
         }
     }
 
@@ -116,7 +125,17 @@ fun HomeScreen(prefs: Preferences) {
                     .fillMaxWidth()
                     .height(190.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .clickable { }
+                    .clickable {
+                        val link = current?.url
+                        if (!link.isNullOrBlank() && link.startsWith("http")) {
+                            runCatching {
+                                context.startActivity(
+                                    android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                        android.net.Uri.parse(link))
+                                )
+                            }
+                        }
+                    }
             ) {
                 if (bannerBitmap != null) {
                     Image(bannerBitmap, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
