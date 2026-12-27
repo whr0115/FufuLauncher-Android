@@ -29,14 +29,20 @@ Android 沙盒不允许普通 App 读取其他 App 进程，因此计时与可�
 
 无线调试授权在手机重启后通常需要重新配对。不授权时启动与界面仍可用，但无法自动统计时长。
 
-## 构建
+## 构建与正式签名
 
 ```bash
-# 需要 JDK 17+、Android SDK 35、Gradle 8.9
+# 需要 JDK 17+、Android SDK 35（build-tools 35.0.0）、Gradle 8.9
 export ANDROID_HOME=/path/to/android-sdk
-gradle assembleDebug
-# 产物：app/build/outputs/apk/debug/app-debug.apk
+gradle assembleDebug     # 调试包：app/build/outputs/apk/debug/app-debug.apk
+gradle assembleRelease   # 正式包：app/build/outputs/apk/release/app-release.apk
 ```
+
+正式包统一使用本应用专用签名密钥 **V1（JAR）+ V2 + V3** 三方案签署：
+
+- 密钥 `FufuLauncher-Android.jks` 与配套口令文件 `FufuLauncher-Android key.txt` 仅存于私有仓库 `whr0115/signature-key`，与其他应用签名完全独立，不提交到本公开仓库。
+- 本地构建时在 `local.properties`（已 gitignore）配置 `FUFU_STORE_FILE`、`FUFU_STORE_PASSWORD`、`FUFU_KEY_ALIAS`、`FUFU_KEY_PASSWORD`、`FUFU_APKSIGNER`、`FUFU_ZIPALIGN`；`app/build.gradle.kts` 的 `signingConfigs.release` 与 `signReleaseV1V2V3` 任务会自动完成 zipalign 与 V1+V2+V3 重签。
+- 自 v0.1.0-android 正式签名版起，已安装旧 debug 签名版本的用户需先卸载再安装；以后本应用所有发布包沿用同一证书，可正常覆盖升级。
 
 ## 许可与署名
 

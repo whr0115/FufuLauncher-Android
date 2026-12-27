@@ -1,7 +1,14 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+}
+
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
 }
 
 android {
@@ -16,9 +23,28 @@ android {
         versionName = "0.1.0-android"
     }
 
+    signingConfigs {
+        create("release") {
+            val storePath = localProps.getProperty("FUFU_STORE_FILE")
+            if (!storePath.isNullOrBlank()) {
+                storeFile = file(storePath)
+                storePassword = localProps.getProperty("FUFU_STORE_PASSWORD")
+                keyAlias = localProps.getProperty("FUFU_KEY_ALIAS")
+                keyPassword = localProps.getProperty("FUFU_KEY_PASSWORD")
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+                enableV4Signing = false
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (!localProps.getProperty("FUFU_STORE_FILE").isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
@@ -32,6 +58,42 @@ android {
     buildFeatures {
         compose = true
     }
+}
+
+val apksignerPath = localProps.getProperty("FUFU_APKSIGNER")
+val zipalignPath = localProps.getProperty("FUFU_ZIPALIGN")
+val storePath = localProps.getProperty("FUFU_STORE_FILE")
+
+tasks.register("signReleaseV1V2V3") {
+    group = "signing"
+    description = "Re-sign release APK with V1 + V2 + V3 schemes via apksigner"
+    onlyIf { !storePath.isNullOrBlank() && !apksignerPath.isNullOrBlank() && !zipalignPath.isNullOrBlank() }
+    doLast {
+        val apk = layout.buildDirectory.file("outputs/apk/release/app-release.apk").get().asFile
+        val aligned = layout.buildDirectory.file("outputs/apk/release/app-release-aligned.apk").get().asFile
+        exec { commandLine(zipalignPath, "-p", "-f", "4", apk.absolutePath, aligned.absolutePath) }
+        exec {
+            commandLine(
+                apksignerPath, "sign",
+                "--ks", storePath,
+                "--ks-type", "JKS",
+                "--ks-key-alias", localProps.getProperty("FUFU_KEY_ALIAS"),
+                "--ks-pass", "pass:" + localProps.getProperty("FUFU_STORE_PASSWORD"),
+                "--key-pass", "pass:" + localProps.getProperty("FUFU_KEY_PASSWORD"),
+                "--v1-signing-enabled", "true",
+                "--v2-signing-enabled", "true",
+                "--v3-signing-enabled", "true",
+                "--v4-signing-enabled", "false",
+                "--out", apk.absolutePath,
+                aligned.absolutePath
+            )
+        }
+        aligned.delete()
+    }
+}
+
+afterEvaluate {
+    tasks.named("assembleRelease") { finalizedBy("signReleaseV1V2V3") }
 }
 
 dependencies {
