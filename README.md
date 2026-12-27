@@ -7,12 +7,12 @@
 | 模块 | 实现 | 对应原版 |
 |---|---|---|
 | 首页轮播 / 官方公告 / 兑换码 | `services/FeedService.kt`、`ui/HomeScreen.kt` | `hyp-api` / `hk4e-ann-api` / `ApiEndpoints.cs` |
-| 按包名拉起手机游戏 | `services/ShizukuBridge.kt`、`ui/GameScreen.kt` | `GameLauncherService`（exe → 包名） |
+| 固定白名单拉起手机游戏 | `data/GamePackages.kt`、`services/ShizukuBridge.kt`、`ui/GameScreen.kt` | `GameLauncherService`（exe → 包名）；可选目标仅 `com.miHoYo.Yuanshen`（原神本体）与 `com.miHoYo.cloudgames.ys`（云·原神） |
 | 精确游玩时长统计 | `services/PlayTimeService.kt`、`data/PlayTimeStore.kt` | `GamePlayTimeStore`（Windows 进程轮询 → `dumpsys` 前台检测，UTC 时段合并，写入 `game_play_time.json` 兼容格式） |
 | 米游社网页登录 / Cookie | `ui/LoginWebView.kt`、`data/Preferences.kt` | `LoginQrWindow` / `AccountManager` |
 | 社区签到 + 游戏签到 | `services/AccountServices.kt` | `Services/Checkin/*` |
 | 便笺（树脂/委托/派遣） | `services/AccountServices.kt` | `Services/MiHoYo/DailyNote/*` |
-| 祈愿本地导入与统计 | `services/GachaService.kt`、`ui/GachaScreen.kt` | UIGF / 手动导入统计 |
+| 祈愿静默截取分析与本地导入 | `services/GachaCapture.kt`、`services/GachaService.kt`、`ui/GachaScreen.kt` | ADB logcat 捕获游戏自身打印的临时 `authkey` 链接 → 官方 `getGachaLog` 全量分页去重统计；另支持 UIGF JSON / CSV 手动上传 |
 | DS 加签与请求头 | `data/BbsSigner.kt` | `DynamicSecretProvider.cs` / `HeaderSalts.cs` |
 | 主题、图标与许可声明 | `ui/Theme.kt`、`res/font/`、`res/raw/notices.md` | 按《Android 版素材替换清单与许可声明》迁移 |
 
@@ -90,4 +90,9 @@ apksigner verify --verbose --min-sdk-version 23 FufuLauncher-Android-v0.1.2.apk
 
 - 账号类接口（登录、签到、便笺）依赖真实 Cookie 与官方风控，需在真机 + 真实账号上验证。
 - 国产 ROM 后台保活表现因机型而异，已通过 `cmd appops` 与 `deviceidle whitelist` 尽量改善。
-- 祈愿分析仅限本地导入（UIGF JSON / CSV），未内置外部抓取程序。
+## 启动目标与祈愿记录
+
+- 启动目标固定为两项：`com.miHoYo.Yuanshen`（原神本体）与 `com.miHoYo.cloudgames.ys`（云·原神）；不支持自定义包名或选择其他应用。
+- 祈愿记录由前台服务静默监听 logcat：在游戏内打开「祈愿 → 历史记录」时，客户端会自行输出带只读临时 `authkey` 的官方链接；应用捕获后分页请求 `getGachaLog`（卡池 100/200/301/302/400/500），去重合并存入本机私有目录 `gacha_records.json`，全程不弹提示、不读游戏私有目录、不修改游戏数据。
+- 本地尚无记录时，进入「祈愿」页只显示「请打开程序」；抓到后自动展示总览、各卡池统计与最近记录，也可点「上传记录」手动导入 UIGF JSON / CSV。
+- 抓取依赖已授权的 ADB/Shell 与游戏日志中确实出现 `authkey=` 链接；具体机型/客户端版本是否打印需真机验证，可在「设置」的诊断日志中查看 `[GACHA]` 条目。

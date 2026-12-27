@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fufu.launcher.R
 import com.fufu.launcher.data.FeedItem
+import com.fufu.launcher.data.GamePackages
 import com.fufu.launcher.data.Preferences
 import com.fufu.launcher.services.FeedService
 import com.fufu.launcher.services.ShizukuBridge
@@ -198,8 +199,8 @@ fun HomeScreen(prefs: Preferences) {
                             color = if (ShizukuBridge.hasPermission()) FufuColors.StatusOk else FufuColors.StatusBad
                         )
                     }
-                    Text("目标包名：${prefs.selectedGamePackage}", fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("目标游戏：${GamePackages.labelOf(prefs.selectedGamePackage)}（${prefs.selectedGamePackage}）",
+                        fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Button(
                             onClick = { ShizukuBridge.launchGame(prefs.selectedGamePackage) },

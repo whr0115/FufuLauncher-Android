@@ -56,11 +56,13 @@ class PlayTimeService : Service() {
             .setSmallIcon(android.R.drawable.ic_menu_compass)
             .build())
         handler.post(tick)
+        GachaCapture.startLoop(this)
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        GachaCapture.stopLoop()
         if (lastPkg != null) store.addSegment(segmentStart, System.currentTimeMillis(), lastPkg!!)
         handler.removeCallbacks(tick)
         super.onDestroy()

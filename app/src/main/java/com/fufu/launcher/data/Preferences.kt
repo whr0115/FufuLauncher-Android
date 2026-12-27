@@ -14,8 +14,10 @@ class Preferences(context: Context) {
         set(value) = sp.edit().putBoolean("use_oversea", value).apply()
 
     var selectedGamePackage: String
-        get() = sp.getString("game_package", "com.mihoyo.hyperion") ?: "com.mihoyo.hyperion"
-        set(value) = sp.edit().putString("game_package", value).apply()
+        get() = GamePackages.normalize(sp.getString("game_package", GamePackages.GENSHIN))
+        set(value) {
+            if (GamePackages.isAllowed(value)) sp.edit().putString("game_package", value).apply()
+        }
 
     var cookies: String
         get() = sp.getString("cookies", "") ?: ""
