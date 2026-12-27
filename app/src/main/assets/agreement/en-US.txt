@@ -1,0 +1,20 @@
+FufuLauncher Standalone Edition - User Agreement
+
+Welcome to FufuLauncher Standalone Edition ("the Software"). This is an independent build based on the upstream open-source project. Public announcements and static resources are provided by the maintainers of this server, independent of the original developer's online services.
+
+1. License
+The Software and its upstream source code are provided under the MIT License and other licenses included with the project. You may use, copy, modify, and distribute the Software in accordance with those licenses.
+
+2. Use of the Software
+- Use the Software only for lawful purposes and comply with the laws of your jurisdiction and the terms of service of any related game.
+- The Software is provided "AS IS", without warranties of any kind. You are responsible for any account, data, or device risks arising from its use.
+- Online updates, the plugin store, cloud sync, telemetry, and the developer portal are disabled by default in this standalone build. You may prepare local configuration, plugins, and game files yourself; use only files from sources you trust and accept the associated risk.
+
+3. Data and Privacy
+This standalone edition disables the original developer's telemetry, cloud sync, plugin store, and developer portal and does not send data to those services. Official game account login, announcements, and game services remain operated by the respective game companies under their own terms and privacy policies. Local settings and caches remain on your own device.
+
+4. Service Changes
+Public announcements and static resources on this server may change or be suspended for maintenance. Online community services operated by the original developer are no longer available and are not part of this Software's commitments.
+
+5. Acceptance
+By continuing to use the Software, you acknowledge that you have read and understood this notice. If you do not agree, please stop using the Software and remove it from your device.
