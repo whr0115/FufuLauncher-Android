@@ -15,6 +15,19 @@
   function setText(sel, text) { $$(sel).forEach(function (el) { el.textContent = text; }); }
   function setHref(sel, href) { $$(sel).forEach(function (el) { el.setAttribute('href', href); }); }
   function mb(bytes) { return bytes ? (bytes / 1048576).toFixed(1) + ' MB' : ''; }
+  function routeAttr(url, name, size) {
+    return 'class="dl" data-route=\'' + escapeHtml(JSON.stringify({
+      url: url, name: name || (url || '').split('/').pop(), size: Number(size) || 0
+    })) + '\'';
+  }
+  function setDownloadRoutes(info) {
+    $$('[data-download]').forEach(function (a) {
+      a.classList.add('dl');
+      a.setAttribute('data-route', JSON.stringify({
+        url: info.url, name: (info.url || '').split('/').pop(), size: Number(info.size) || 0
+      }));
+    });
+  }
 
   /* ---------- scroll UI ---------- */
   var header = $('[data-header]');
@@ -99,6 +112,7 @@
     setText('[data-release-version]', tag);
     if (item.note) setText('[data-release-note]', item.note);
     setHref('[data-download]', url);
+    setDownloadRoutes({ url: url, size: item.size || 0 });
     setText('[data-dl-file]', '安装包 .apk');
     if (item.size) setText('[data-dl-size]', mb(item.size));
     $$('[data-version]').forEach(function (b) {
@@ -189,7 +203,7 @@
         return '<div class="ver-row' + (i === 0 ? ' is-latest' : '') + '">' +
           '<div><b>' + escapeHtml(r.tag_name) + '</b>' + (i === 0 ? '<span>最新</span>' : '') + '</div>' +
           '<p>' + escapeHtml(body || FALLBACK.note) + '</p>' +
-          '<a href="' + escapeHtml(a.browser_download_url) + '" target="_blank" rel="noreferrer">下载 APK</a>' +
+          '<a ' + routeAttr(a.browser_download_url, a.name, a.size) + ' href="' + escapeHtml(a.browser_download_url) + '" target="_blank" rel="noreferrer">下载 APK</a>' +
           '</div>';
       }).join('');
     }
@@ -201,4 +215,12 @@
     .catch(function () {
       setText('[data-release-status]', '离线展示 · 发行版信息以 GitHub 为准');
     });
+  /* ---------- 绑定下载线路选择（静态回退数据） ---------- */
+  setDownloadRoutes({ url: FALLBACK.url, size: FALLBACK.size });
+  $$('[data-release-list] .ver-row > a[href$=".apk"]').forEach(function (a) {
+    a.classList.add('dl');
+    var url = a.getAttribute('href') || '';
+    var size = Number(a.getAttribute('data-size')) || 0;
+    a.setAttribute('data-route', JSON.stringify({ url: url, name: url.split('/').pop(), size: size }));
+  });
 })();
