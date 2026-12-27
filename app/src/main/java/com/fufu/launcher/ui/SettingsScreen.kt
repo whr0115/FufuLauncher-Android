@@ -121,7 +121,7 @@ fun SettingsScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("ADB / Shizuku / Axeron 诊断", style = MaterialTheme.typography.titleMedium)
                     Text(diag, fontSize = 12.sp, color = FufuColors.OnSurfaceText)
-                    Text("Axeron 用户：确认「AX-权限接管」已开，并在「特权」中允许本应用（隐身模式下需手动允许）。允许后若仍显示未授权，请点「重启本应用」让新进程重新连接。",
+                    Text("Axeron 用户：授权弹窗请点「始终允许」，不要点「仅此一次」——后者在应用重启后就会失效，正是「Binder 已连接但仍未授权」的原因。也可在 Axeron「特权」页将本应用设为允许（隐身模式下必须手动允许）。",
                         style = MaterialTheme.typography.bodySmall)
                     if (hint.isNotBlank()) Text(hint, fontSize = 12.sp, color = FufuColors.StatusOk)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -129,7 +129,10 @@ fun SettingsScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
                             diag = ShizukuBridge.diagnostic()
                             hint = "已重新检测"
                         }, Modifier.weight(1f)) { Text("刷新诊断") }
-                        Button(onClick = onRequestShizuku, Modifier.weight(1f)) { Text("请求授权") }
+                        Button(onClick = {
+                            onRequestShizuku()
+                            hint = "已发出授权请求，请在弹窗选「始终允许」后点「刷新诊断」"
+                        }, Modifier.weight(1f)) { Text("请求授权") }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = {

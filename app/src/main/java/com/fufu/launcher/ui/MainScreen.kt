@@ -8,13 +8,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountCircle
@@ -71,27 +77,29 @@ fun MainScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
             Column(
                 modifier = Modifier
                     .fillMaxHeight()
-                    .width(112.dp)
+                    .width(104.dp)
                     .background(FufuColors.SurfaceLight)
-                    .padding(vertical = 14.dp, horizontal = 6.dp),
+                    .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+                    .padding(vertical = 8.dp, horizontal = 5.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Image(
                     painter = painterResource(R.drawable.icon),
                     contentDescription = "芙芙启动器",
-                    modifier = Modifier.size(46.dp).clip(RoundedCornerShape(12.dp))
+                    modifier = Modifier.size(38.dp).clip(RoundedCornerShape(10.dp))
                 )
-                Spacer(Modifier.height(4.dp))
-                Text("芙芙启动器", fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                Spacer(Modifier.height(2.dp))
+                Text("芙芙启动器", fontSize = 10.sp, fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface)
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(6.dp))
                 Tab.values().forEach { t ->
                     val selected = tab == t
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(62.dp)
-                            .padding(vertical = 3.dp)
+                            .weight(1f)
+                            .heightIn(min = 44.dp)
+                            .padding(vertical = 2.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .background(
                                 if (selected) FufuColors.CardButton.copy(alpha = 0.9f)
@@ -103,24 +111,21 @@ fun MainScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
                         if (selected) {
                             Box(
                                 Modifier.align(Alignment.CenterStart)
-                                    .width(3.dp).height(28.dp)
+                                    .width(3.dp).height(24.dp)
                                     .background(FufuColors.Accent, RoundedCornerShape(2.dp))
                             )
                         }
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(t.icon, contentDescription = t.label,
                                 tint = if (selected) FufuColors.Accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(22.dp))
-                            Spacer(Modifier.height(3.dp))
-                            Text(t.label, fontSize = 11.sp,
+                                modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.height(2.dp))
+                            Text(t.label, fontSize = 10.sp,
                                 color = if (selected) MaterialTheme.colorScheme.onSurface
                                 else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
-                Spacer(Modifier.weight(1f))
-                Text("非官方\nAndroid", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = 12.sp)
             }
 
             // 右侧内容区
@@ -144,7 +149,7 @@ fun MainScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
                     ) {
                         val ok = ShizukuBridge.hasPermission()
                         Text(
-                            text = if (ok) "● ADB / Shizuku 已连接" else "○ ADB / Shizuku 未授权（点此诊断）",
+                            text = if (ok) "● ADB 已连接" else "○ ADB 未授权 · 点此授权",
                             fontSize = 11.sp,
                             color = if (ok) FufuColors.StatusOk else FufuColors.StatusBad
                         )
