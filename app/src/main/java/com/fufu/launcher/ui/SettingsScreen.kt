@@ -1,5 +1,9 @@
 package com.fufu.launcher.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -23,21 +28,64 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.fufu.launcher.data.Preferences
+import com.fufu.launcher.services.DiagnosticLog
 import com.fufu.launcher.services.ShizukuBridge
+
+private fun copyText(context: Context, text: String) {
+    runCatching {
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText("芙芙启动器诊断", text))
+    }
+}
+
+private fun restartApp(context: Context) {
+    runCatching {
+        val intent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
+        context.startActivity(Intent.makeRestartActivityTask(intent.component))
+        Runtime.getRuntime().exit(0)
+    }
+}
 
 @Composable
 fun SettingsScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
     val context = LocalContext.current
-    var dark by remember { mutableStateOf(prefs.darkTheme) }
     var oversea by remember { mutableStateOf(prefs.useOversea) }
     var server by remember { mutableStateOf(prefs.serverBaseUrl) }
     var showNotices by remember { mutableStateOf(false) }
+    var showLog by remember { mutableStateOf(false) }
+    var diag by remember { mutableStateOf(ShizukuBridge.diagnostic()) }
+    var logText by remember { mutableStateOf("") }
+    var hint by remember { mutableStateOf("") }
     val notices = remember {
         runCatching {
             context.resources.openRawResource(com.fufu.launcher.R.raw.notices)
                 .bufferedReader(Charsets.UTF_8).use { it.readText() }
         }.getOrDefault("许可声明读取失败")
+    }
+
+    if (showLog) {
+        Column(Modifier.fillMaxSize().padding(14.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { showLog = false }) { Text("返回设置") }
+                Button(onClick = { copyText(context, logText); hint = "已复制日志" }) { Text("复制日志") }
+                Button(onClick = {
+                    DiagnosticLog.clear(context)
+                    logText = DiagnosticLog.read(context)
+                    hint = "已清空"
+                }) { Text("清空日志") }
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(hint, fontSize = 12.sp, color = FufuColors.StatusOk)
+            Spacer(Modifier.height(6.dp))
+            LazyColumn(Modifier.fillMaxSize().weight(1f)) {
+                items(logText.split("\n").ifEmpty { listOf("（暂无日志）") }) { line ->
+                    Text(line, fontSize = 12.sp, color = FufuColors.OnSurfaceText)
+                }
+            }
+        }
+        return
     }
 
     if (showNotices) {
@@ -60,10 +108,6 @@ fun SettingsScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
             FufuCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("深色主题", Modifier.weight(1f))
-                        Switch(checked = dark, onCheckedChange = { dark = it; prefs.darkTheme = it })
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("国际服内容", Modifier.weight(1f))
                         Switch(checked = oversea, onCheckedChange = { oversea = it; prefs.useOversea = it })
                     }
@@ -75,11 +119,31 @@ fun SettingsScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
         item {
             FufuCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Shizuku / Axeron / 无线 ADB", style = MaterialTheme.typography.titleMedium)
-                    Text("状态：${ShizukuBridge.diagnostic()}")
-                    Text("Axeron 用户：确认「AX-权限接管」已开，并在「特权」中允许本应用（隐身模式下需手动允许）。更换签名后需重新授权。",
+                    Text("ADB / Shizuku / Axeron 诊断", style = MaterialTheme.typography.titleMedium)
+                    Text(diag, fontSize = 12.sp, color = FufuColors.OnSurfaceText)
+                    Text("Axeron 用户：确认「AX-权限接管」已开，并在「特权」中允许本应用（隐身模式下需手动允许）。允许后若仍显示未授权，请点「重启本应用」让新进程重新连接。",
                         style = MaterialTheme.typography.bodySmall)
-                    Button(onClick = onRequestShizuku, Modifier.fillMaxWidth()) { Text("请求授权 / 重新授权") }
+                    if (hint.isNotBlank()) Text(hint, fontSize = 12.sp, color = FufuColors.StatusOk)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = {
+                            diag = ShizukuBridge.diagnostic()
+                            hint = "已重新检测"
+                        }, Modifier.weight(1f)) { Text("刷新诊断") }
+                        Button(onClick = onRequestShizuku, Modifier.weight(1f)) { Text("请求授权") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = {
+                            copyText(context, DiagnosticLog.report(context))
+                            hint = "已复制诊断报告"
+                        }, Modifier.weight(1f)) { Text("复制诊断报告") }
+                        Button(onClick = {
+                            logText = DiagnosticLog.read(context)
+                            showLog = true
+                        }, Modifier.weight(1f)) { Text("查看日志") }
+                    }
+                    Button(onClick = { restartApp(context) }, Modifier.fillMaxWidth()) {
+                        Text("重启本应用（重新连接 ADB）")
+                    }
                 }
             }
         }

@@ -13,10 +13,6 @@ class Preferences(context: Context) {
         get() = sp.getBoolean("use_oversea", false)
         set(value) = sp.edit().putBoolean("use_oversea", value).apply()
 
-    var darkTheme: Boolean
-        get() = sp.getBoolean("dark_theme", true)
-        set(value) = sp.edit().putBoolean("dark_theme", value).apply()
-
     var selectedGamePackage: String
         get() = sp.getString("game_package", "com.mihoyo.hyperion") ?: "com.mihoyo.hyperion"
         set(value) = sp.edit().putString("game_package", value).apply()

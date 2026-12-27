@@ -81,6 +81,10 @@ apksigner verify --verbose --min-sdk-version 23 FufuLauncher-Android-v0.1.2.apk
 - 4 个不可分发原字体（`SegoeFluentIcons.ttf`、`icomoon.ttf`、`zh-cn.ttf`、`zh-cn-l.ttf`）已排除在 APK 之外。
 - 游戏角色、图标美术、数据文案沿用上游原文件，分发前请按上游 `docs/THIRD_PARTY.md` 复核。
 
+## 日志与连接诊断
+
+「设置」页提供 ADB / Shizuku / Axeron 连接诊断（Binder、服务版本与 uid、授权检查、`id` Shell 试探）、应用内日志查看与一键复制诊断报告，以及「重启本应用」按钮（用于 Axeron 允许后让新进程重新接收 binder）。日志文件为本应用私有目录下的 `fufu_diag.log`，同时输出到 logcat 标签 `FufuDiag`。
+
 ## 已知限制
 
 - 账号类接口（登录、签到、便笺）依赖真实 Cookie 与官方风控，需在真机 + 真实账号上验证。

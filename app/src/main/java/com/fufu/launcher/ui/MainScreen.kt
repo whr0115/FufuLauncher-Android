@@ -56,7 +56,6 @@ enum class Tab(val label: String, val icon: ImageVector) {
 @Composable
 fun MainScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
     var tab by remember { mutableStateOf(Tab.HOME) }
-    val dark = prefs.darkTheme
 
     Box(Modifier.fillMaxSize()) {
         Image(
@@ -65,7 +64,7 @@ fun MainScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop
         )
-        FufuBackdrop(Modifier.fillMaxSize(), dark)
+        FufuBackdrop(Modifier.fillMaxSize())
 
         Row(Modifier.fillMaxSize()) {
             // 左侧导航栏（对应原版 NavigationView PaneDisplayMode="Left"）
@@ -73,7 +72,7 @@ fun MainScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
                 modifier = Modifier
                     .fillMaxHeight()
                     .width(112.dp)
-                    .background(if (dark) Color(0xD90C0C12) else Color(0xE6FFFFFF))
+                    .background(FufuColors.SurfaceLight)
                     .padding(vertical = 14.dp, horizontal = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -139,14 +138,15 @@ fun MainScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
                         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     Box(
                         modifier = Modifier.clip(RoundedCornerShape(20.dp))
-                            .background(FufuColors.SurfaceGlass)
+                            .background(FufuColors.SurfaceLight)
+                            .clickable { tab = Tab.SETTINGS }
                             .padding(horizontal = 12.dp, vertical = 4.dp)
                     ) {
                         val ok = ShizukuBridge.hasPermission()
                         Text(
-                            text = if (ok) "● ADB / Shizuku 已连接" else "○ ADB / Shizuku 未授权",
+                            text = if (ok) "● ADB / Shizuku 已连接" else "○ ADB / Shizuku 未授权（点此诊断）",
                             fontSize = 11.sp,
-                            color = if (ok) Color(0xFF9BE7B4) else Color(0xFFFFB4C8)
+                            color = if (ok) FufuColors.StatusOk else FufuColors.StatusBad
                         )
                     }
                 }

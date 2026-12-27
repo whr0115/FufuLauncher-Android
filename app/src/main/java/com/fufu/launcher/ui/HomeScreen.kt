@@ -186,7 +186,7 @@ fun HomeScreen(prefs: Preferences) {
                 }
             }
 
-            FufuCard(Modifier.fillMaxWidth(), prefs.darkTheme) {
+            FufuCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("快捷启动", style = MaterialTheme.typography.titleMedium,
@@ -195,7 +195,7 @@ fun HomeScreen(prefs: Preferences) {
                         Text(
                             if (ShizukuBridge.hasPermission()) "ADB 已接管" else "未连接 ADB",
                             fontSize = 11.sp,
-                            color = if (ShizukuBridge.hasPermission()) Color(0xFF9BE7B4) else Color(0xFFFFB4C8)
+                            color = if (ShizukuBridge.hasPermission()) FufuColors.StatusOk else FufuColors.StatusBad
                         )
                     }
                     Text("目标包名：${prefs.selectedGamePackage}", fontSize = 12.sp,
@@ -226,7 +226,7 @@ fun HomeScreen(prefs: Preferences) {
         // 右栏：兑换码 + 官方公告列表
         Column(Modifier.weight(1f).fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (codes.isNotEmpty()) {
-                FufuCard(Modifier.fillMaxWidth(), prefs.darkTheme) {
+                FufuCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(14.dp)) {
                         Text("当前兑换码", style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold, color = FufuColors.Accent)
@@ -241,7 +241,7 @@ fun HomeScreen(prefs: Preferences) {
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(items) { item ->
-                    FufuCard(Modifier.fillMaxWidth(), prefs.darkTheme) {
+                    FufuCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(12.dp)) {
                             Text(item.title, fontWeight = FontWeight.Bold, fontSize = 14.sp,
                                 color = MaterialTheme.colorScheme.onSurface, maxLines = 1,

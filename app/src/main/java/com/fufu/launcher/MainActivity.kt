@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.fufu.launcher.data.Preferences
+import com.fufu.launcher.services.DiagnosticLog
 import com.fufu.launcher.services.PlayTimeService
 import com.fufu.launcher.services.ShizukuBridge
 import com.fufu.launcher.ui.MainScreen
@@ -21,10 +22,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        ShizukuBridge.init(applicationContext)
         Shizuku.addRequestPermissionResultListener(permissionListener)
+        DiagnosticLog.append(applicationContext, "APP", "启动 MainActivity")
+        ShizukuBridge.diagnostic()
         startForegroundService(Intent(this, PlayTimeService::class.java))
         setContent {
-            FufuTheme(dark = prefs.darkTheme) {
+            FufuTheme {
                 MainScreen(prefs = prefs, onRequestShizuku = {
                     if (ShizukuBridge.isAvailable()) {
                         ShizukuBridge.requestPermission { }
