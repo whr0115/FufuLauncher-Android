@@ -47,11 +47,31 @@ gradle assembleDebug     # 调试包：app/build/outputs/apk/debug/app-debug.apk
 gradle assembleRelease   # 正式包：app/build/outputs/apk/release/app-release.apk
 ```
 
-正式包统一使用本应用专用签名密钥 **V1（JAR）+ V2 + V3** 三方案签署：
+### 签名证书校验
+
+正式包统一使用本应用专用签名密钥，**V1（JAR）+ V2 + V3** 三方案签署，自 v0.1.0-android 起所有版本沿用同一证书：
+
+| 项目 | 值 |
+|---|---|
+| 包名 | `com.fufu.launcher` |
+| keystore / alias | `FufuLauncher-Android.jks` / `fufulauncher_android` |
+| 密钥算法 | 2048-bit RSA，SHA256withRSA |
+| 证书 DN | `CN=FufuLauncher Android, OU=Android, O=whr0115, L=Shenzhen, ST=Guangdong, C=CN` |
+| 有效期 | 2026-12-27 至 2054-05-14（10000 天） |
+| 证书 SHA-256 | `AA:A1:2F:A4:F7:65:A3:16:60:00:39:62:6B:E1:2A:BB:AC:66:23:F4:86:3F:FB:DF:FB:4E:B3:A1:95:0A:11:18` |
+| 证书 SHA-1 | `CC:4D:C6:47:C7:EA:04:95:A6:C8:0F:B7:D6:B5:3E:09:D2:16:1B:C3` |
+| 公钥 SHA-256 | `DC:18:E1:50:A5:FD:0F:E9:00:CC:48:AF:64:A7:3A:76:AC:2D:3D:A7:C3:52:F5:36:2E:7A:AA:B2:89:39:9D:DF` |
+
+校验下载包：
+
+```bash
+apksigner verify --verbose --min-sdk-version 23 FufuLauncher-Android-v0.1.2.apk
+# v1 / v2 / v3 均应为 true，证书 SHA-256 与上表一致
+```
 
 - 密钥 `FufuLauncher-Android.jks` 与配套口令文件 `FufuLauncher-Android key.txt` 仅存于私有仓库 `whr0115/signature-key`，与其他应用签名完全独立，不提交到本公开仓库。
 - 本地构建时在 `local.properties`（已 gitignore）配置 `FUFU_STORE_FILE`、`FUFU_STORE_PASSWORD`、`FUFU_KEY_ALIAS`、`FUFU_KEY_PASSWORD`、`FUFU_APKSIGNER`、`FUFU_ZIPALIGN`；`app/build.gradle.kts` 的 `signingConfigs.release` 与 `signReleaseV1V2V3` 任务会自动完成 zipalign 与 V1+V2+V3 重签。
-- 自 v0.1.0-android 正式签名版起，已安装旧 debug 签名版本的用户需先卸载再安装；以后本应用所有发布包沿用同一证书，可正常覆盖升级。
+- 升级规则：同证书版本可直接覆盖安装；从旧 debug 签名版迁移需先卸载。Axeron 授权绑定签名证书，换证书后需在 Axeron「特权」页重新允许本应用。
 
 ## 许可与署名
 
