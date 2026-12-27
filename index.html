@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="芙芙启动器 Android 版下载中心：原神本体 / 云·原神启动、官方资讯、米游社账号与祈愿记录静默分析，正式签名 V1+V2+V3。" />
+<meta name="theme-color" content="#f4f4f1" />
+<meta property="og:title" content="芙芙启动器 · Android 下载中心" />
+<meta property="og:description" content="原神 / 云·原神 手机端启动器，横屏视觉、官方资讯、精确计时与祈愿静默分析。" />
+<meta property="og:type" content="website" />
+<title>芙芙启动器 · Android 下载中心</title>
+<link rel="icon" type="image/png" href="assets/icon.png" />
+<link rel="stylesheet" href="styles/site.css" />
+<script>
+  (function () {
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('motion-ready');
+      window.setTimeout(function () {
+        if (!document.documentElement.hasAttribute('data-motion-init')) {
+          document.documentElement.classList.add('motion-fallback');
+        }
+      }, 3500);
+    }
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<div class="scroll-progress" data-progress aria-hidden="true"></div>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4L11 13.6V4a1 1 0 0 1 1-1ZM4 19a1 1 0 0 1 1-1h14a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1Z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M13.3 5.3a1 1 0 0 1 1.4 0l6 6a1 1 0 0 1 0 1.4l-6 6a1 1 0 0 1-1.4-1.4l4.3-4.3H4a1 1 0 1 1 0-2h13.6l-4.3-4.3a1 1 0 0 1 0-1.4Z"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6.3 9.3a1 1 0 0 1 1.4 0l4.3 4.3 4.3-4.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 0 1 0-1.4Z"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></symbol>
+  <symbol id="i-android" viewBox="0 0 24 24"><path d="M17.6 9.5a6.6 6.6 0 0 0-11.2 0A1.5 1.5 0 0 0 5 11v6a1.5 1.5 0 0 0 3 0v-4.5h8V17a1.5 1.5 0 0 0 3 0v-6a1.5 1.5 0 0 0-1.4-1.5ZM9.3 7.4a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm5.4 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2ZM4.8 18.5H3a1 1 0 0 1 0-2h1.8v2Zm14.4 0H21a1 1 0 0 0 0-2h-1.8v2Z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1 13.4-3-3a1 1 0 0 1 1.4-1.4L11 13.6l4.6-4.6a1 1 0 1 1 1.4 1.4l-5.3 5.3a1 1 0 0 1-1.7-.3Z"/></symbol>
+</svg>
+
+<header class="site-header" data-header>
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="芙芙启动器下载中心">
+      <img class="brand-mark" src="assets/icon.webp" alt="" width="26" height="26" />
+      <span class="brand-name">芙芙启动器</span>
+      <span class="brand-tag">Android</span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#download">下载</a>
+      <a href="#interface">界面</a>
+      <a href="#features">能力</a>
+      <a href="#signature">签名</a>
+      <a href="#versions">版本</a>
+      <a href="https://github.com/whr0115/FufuLauncher-Android/blob/main/README.md" target="_blank" rel="noreferrer">说明文档 <i>↗</i></a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-build"><i></i><b data-live-version>v0.1.5-android</b><small>stable</small></span>
+      <a class="nav-icon" href="https://github.com/whr0115/FufuLauncher-Android" target="_blank" rel="noreferrer" aria-label="GitHub 仓库">
+        <svg><use href="#i-github"/></svg>
+      </a>
+      <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="打开菜单">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-nav" id="mobileNav" data-mobile-nav aria-hidden="true">
+  <nav>
+    <a href="#download"><span>01</span>下载</a>
+    <a href="#interface"><span>02</span>界面</a>
+    <a href="#features"><span>03</span>能力</a>
+    <a href="#signature"><span>04</span>签名</a>
+    <a href="#versions"><span>05</span>版本</a>
+    <a href="https://github.com/whr0115/FufuLauncher-Android/blob/main/README.md" target="_blank" rel="noreferrer"><span>06</span>说明文档 ↗</a>
+  </nav>
+  <div class="mobile-nav-foot">
+    <span>FufuLauncher Android</span>
+    <span>MIT License</span>
+    <a href="#download">下载 ↓</a>
+  </div>
+</div>
+
+<main id="main">
+  <section class="hero" id="top" data-hero>
+    <div class="hero-bg" aria-hidden="true">
+      <div class="hero-glow g1"></div>
+      <div class="hero-glow g2"></div>
+      <div class="hero-glow g3"></div>
+      <div class="hero-ghost"><img src="assets/bg.webp" alt="" /></div>
+      <div class="ghost-line ghost-jp">原神、起動。</div>
+      <div class="ghost-line ghost-en">Fufu Launcher</div>
+      <div class="ghost-line ghost-cn">芙芙启动器</div>
+      <span class="geo triangle" style="left:8%;top:20%;--s:54px;--r:12deg;--dx:18px;--dy:-22px;--dur:16s;--delay:-3s"></span>
+      <span class="geo square" style="left:19%;top:12%;--s:48px;--r:-8deg;--dx:-14px;--dy:16px;--dur:13s;--delay:-6s"></span>
+      <span class="geo dots" style="left:31%;top:8%;--s:74px;--o:.5;--dx:12px;--dy:10px;--dur:18s;--delay:-2s"></span>
+      <span class="geo circle" style="right:12%;top:18%;--s:88px;--dx:-20px;--dy:14px;--dur:15s;--delay:-8s"></span>
+      <span class="geo triangle" style="right:5%;top:44%;--s:62px;--r:-18deg;--dx:-12px;--dy:-18px;--dur:14s;--delay:-4s"></span>
+      <span class="geo square" style="left:6%;bottom:20%;--s:58px;--r:14deg;--dx:16px;--dy:-12px;--dur:17s;--delay:-7s"></span>
+      <span class="geo dots" style="right:23%;bottom:12%;--s:64px;--o:.42;--dx:-10px;--dy:18px;--dur:19s;--delay:-1s"></span>
+    </div>
+
+    <div class="hero-inner">
+      <div class="hero-kicker"><span></span>FUFULAUNCHER · ANDROID · 2026</div>
+      <h1>芙芙启动器</h1>
+      <p class="hero-sub">Genshin Impact Launcher for Android.</p>
+      <p class="hero-cn">原神与云·原神的手机端启动器。</p>
+
+      <div class="hero-dl">
+        <div class="hero-detect"><i></i><span data-os-matched>已识别 Android 设备</span></div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" data-download href="https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.5-android/FufuLauncher-Android-v0.1.5.apk">
+            <span data-dl-label>下载 v0.1.5-android</span>
+            <i><svg><use href="#i-download"/></svg></i>
+          </a>
+          <a class="btn btn-ghost" href="#download">所有版本 <span>↓</span></a>
+        </div>
+        <div class="hero-meta">
+          <span data-dl-file>安装包 .apk</span><i></i>
+          <span data-dl-size>36.9 MB</span><i></i>
+          <span data-dl-platform>Android 8.0+ · 横屏</span>
+        </div>
+      </div>
+
+      <div class="hero-links">
+        <a href="#download">下载与历史版本</a><span>/</span>
+        <a href="#features">功能一览</a><span>/</span>
+        <a href="#signature">签名校验</a><span>/</span>
+        <a href="https://github.com/whr0115/FufuLauncher-Android" target="_blank" rel="noreferrer">GitHub <i>↗</i></a><span>/</span>
+        <a href="https://github.com/Liu-Nian-0L0/FufuLauncher-Standalone" target="_blank" rel="noreferrer">上游原版 <i>↗</i></a>
+      </div>
+    </div>
+
+    <a class="scroll-cue" href="#download" aria-label="向下滑动到下载区">
+      <span class="mouse"><i></i></span>
+      <span>向下滑动探索</span>
+    </a>
+    <div class="hero-foot">
+      <span>LATEST <b data-hero-version>0.1.5-android</b></span>
+      <span>ANDROID 8.0+ · V1 + V2 + V3 SIGNED</span>
+      <span>MIT LICENSE</span>
+    </div>
+  </section>
+
+  <section class="section download" id="download">
+    <div class="wrap">
+      <div class="section-head" data-fly="up">
+        <div class="eyebrow"><span>01</span>DOWNLOAD / 下载</div>
+        <div class="head-grid">
+          <h2>选择<br /><em>安装包</em>。</h2>
+          <div class="head-copy">
+            <p>全部发行版由 GitHub Releases 提供，使用同一份专用正式签名，可直接覆盖升级。也可以在这里回退到旧版本。</p>
+            <span>本站不托管 APK 文件，下载直连 GitHub。</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="download-grid">
+        <div class="console" data-fly="left">
+          <div class="console-head">
+            <div class="console-status">
+              <div class="console-detect"><i></i><span data-os-matched>已识别 Android 设备</span></div>
+              <span class="console-sync" data-release-status>正在检查最新发行版…</span>
+            </div>
+            <div class="console-tabs" role="tablist" aria-label="版本类型">
+              <button type="button" class="is-active" data-channel-btn data-channel="stable" role="tab">正式版</button>
+              <button type="button" data-channel-btn data-channel="history" role="tab">历史版本</button>
+            </div>
+          </div>
+
+          <div class="console-body">
+            <div class="console-main">
+              <span class="field-label">当前选择 <b data-latest-note>最新 v0.1.5-android</b></span>
+              <a class="download-big" data-download href="https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.5-android/FufuLauncher-Android-v0.1.5.apk">
+                <div>
+                  <b data-dl-title>芙芙启动器 0.1.5-android</b>
+                  <small><span data-dl-file>安装包 .apk</span><span>·</span><span data-dl-size>36.9 MB</span></small>
+                </div>
+                <i><svg><use href="#i-download"/></svg></i>
+              </a>
+              <div class="console-note"><span>Android 8.0+ · 横屏</span><span>V1 + V2 + V3 正式签名</span></div>
+            </div>
+
+            <div class="console-options">
+              <div class="option-row">
+                <span class="option-label">版本</span>
+                <div class="ver-wrap">
+                  <button type="button" class="ver-btn" data-version-toggle aria-expanded="false">
+                    <b data-version-btn>v0.1.5-android</b><svg><use href="#i-chevron"/></svg>
+                  </button>
+                  <div class="ver-menu" data-version-menu>
+                    <div class="ver-head">正式发行版</div>
+                    <div data-version-list>
+                      <button type="button" class="ver-item is-active" data-version="v0.1.5-android" data-url="https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.5-android/FufuLauncher-Android-v0.1.5.apk"><b>v0.1.5-android</b><span>最新 · 祈愿静默分析</span></button>
+                      <button type="button" class="ver-item" data-version="v0.1.4-android" data-url="https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.4-android/FufuLauncher-Android-v0.1.4.apk"><b>v0.1.4-android</b><span>授权与全屏修复</span></button>
+                      <button type="button" class="ver-item" data-version="v0.1.3-android" data-url="https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.3-android/FufuLauncher-Android-v0.1.3.apk"><b>v0.1.3-android</b><span>浅色主题与诊断日志</span></button>
+                      <button type="button" class="ver-item" data-version="v0.1.2-android" data-url="https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.2-android/FufuLauncher-Android-v0.1.2.apk"><b>v0.1.2-android</b><span>官方资讯修复</span></button>
+                      <button type="button" class="ver-item" data-version="v0.1.1-android" data-url="https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.1-android/FufuLauncher-Android-v0.1.1.apk"><b>v0.1.1-android</b><span>ADB 连接与横屏</span></button>
+                      <button type="button" class="ver-item" data-version="v0.1.0-android" data-url="https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.0-android/FufuLauncher-Android-v0.1.0.apk"><b>v0.1.0-android</b><span>首个正式签名版</span></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="option-row option-platforms">
+                <span class="option-label">平台</span>
+                <div class="platform-grid">
+                  <div class="platform-chip is-active">
+                    <svg><use href="#i-android"/></svg><b>Android</b><small>APK</small>
+                  </div>
+                  <div class="platform-chip">
+                    <svg><use href="#i-shield"/></svg><b>正式签名</b><small>V1/V2/V3</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="console-release" data-release>
+            <b data-release-version>v0.1.5-android</b>
+            <p data-release-note>启动目标固定为原神本体与云·原神；祈愿历史改为自动静默截取并分析，支持手动上传 UIGF JSON / CSV。</p>
+            <a data-changelog-link href="https://github.com/whr0115/FufuLauncher-Android/releases" target="_blank" rel="noreferrer">更新日志 <svg><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="console-foot">
+            <span><i></i>免费 · 开源 · 无广告</span>
+            <a href="#versions">历史版本 <svg><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+
+        <aside class="download-aside" data-fly="right" style="--fly-delay:.1s">
+          <div class="aside-card aside-system">
+            <span class="aside-label">系统要求</span>
+            <ul>
+              <li><b>系统</b><span>Android 8.0 及以上</span></li>
+              <li><b>方向</b><span>固定横屏 · 全屏显示</span></li>
+              <li><b>目标游戏</b><span>原神本体 / 云·原神</span></li>
+              <li><b>ADB 接管</b><span>Axeron 或 Shizuku · 可选</span></li>
+              <li><b>网络</b><span>官方资讯与祈愿拉取需联网</span></li>
+            </ul>
+            <p class="aside-alt">相关项目：
+              <a href="https://github.com/whr0115/FufuLauncher-Android" target="_blank" rel="noreferrer">本仓库</a>
+              <a href="https://github.com/Liu-Nian-0L0/FufuLauncher-Standalone" target="_blank" rel="noreferrer">Windows 原版</a>
+            </p>
+          </div>
+          <a class="aside-card aside-lite" href="https://github.com/whr0115/FufuLauncher-Android/blob/main/README.md#shizuku--axeron--%E6%97%A0%E7%BA%BF-adb-%E6%8E%88%E6%9D%83%E8%AE%A1%E6%97%B6%E5%BF%85%E9%9C%80" target="_blank" rel="noreferrer">
+            <span class="aside-label">需要精确计时与祈愿静默分析？</span>
+            <b>Axeron / Shizuku <em>授权</em></b>
+            <p>在 Axeron「特权」页允许本应用并选「始终允许」，不要选「仅此一次」。</p>
+            <span class="aside-link">查看授权说明 <svg><use href="#i-arrow"/></svg></span>
+          </a>
+          <a class="aside-card aside-lite" href="#signature">
+            <span class="aside-label">升级前可核对</span>
+            <b>证书 <em>SHA-256</em></b>
+            <p>自 v0.1.0-android 起沿用同一签名，同证书可直接覆盖安装。</p>
+            <span class="aside-link">查看校验信息 <svg><use href="#i-arrow"/></svg></span>
+          </a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section interface" id="interface">
+    <div class="wrap">
+      <div class="section-head" data-fly="up">
+        <div class="eyebrow"><span>02</span>INTERFACE / 界面</div>
+        <div class="head-grid">
+          <h2>原版横屏，<br />熟悉的<em>芙芙</em>。</h2>
+          <div class="head-copy">
+            <p>沿用上游官方背景图、左侧导航栏、轮播 Banner 与半透明亚克力卡片，统一浅色高对比界面，适配全屏手势与三大金刚键。</p>
+            <span>FUFULAUNCHER ANDROID · 横屏全屏布局</span>
+          </div>
+        </div>
+      </div>
+
+      <figure class="stage" data-fly="scale">
+        <div class="stage-frame">
+          <div class="stage-bar"><span>FUFU://LAUNCHER</span><span>横屏主界面</span><span>OFFICIAL ART</span></div>
+          <div class="stage-img"><img src="assets/bg.webp" alt="芙芙启动器原版横屏背景" decoding="async" /></div>
+        </div>
+        <figcaption><span>01</span> 原版壁纸 / 左侧栏 / 官方轮播与资讯。<i>ANDROID 0.1.5</i></figcaption>
+      </figure>
+
+      <div class="stage-meta" data-fly="up" style="--fly-delay:.1s">
+        <div><b>01</b><span>原版视觉</span><small>横屏、左侧栏与官方背景图</small></div>
+        <div><b>02</b><span>浅色高对比</span><small>去除深色模式，文字始终清晰</small></div>
+        <div><b>03</b><span>全屏适配</span><small>隐藏系统导航栏，侧边栏自适应</small></div>
+      </div>
+    </div>
+    <div class="ghost-section ghost-stage" aria-hidden="true" data-parallax="0.55">FUFU</div>
+  </section>
+
+  <section class="section features" id="features">
+    <div class="wrap">
+      <div class="section-head" data-fly="up">
+        <div class="eyebrow"><span>03</span>CAPABILITIES / 能力</div>
+        <div class="head-grid">
+          <h2>启动、资讯、账号，<br />与<em>祈愿分析</em>。</h2>
+          <div class="head-copy">
+            <p>把 Windows 原版的主要能力搬到手机上，并针对 Android 的 ADB 环境补齐精确计时与祈愿记录静默截取。</p>
+            <span>4 个核心模块 · 全部本地统计</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card" data-fly="left">
+          <span class="feature-symbol">✦</span>
+          <span class="feature-index">01 / HOME</span>
+          <h3>官方资讯</h3>
+          <p>首页轮播、官方公告与当前兑换码直连米哈游公开接口，自动区分联网成功与离线状态，不再出现假离线。</p>
+          <div class="feature-tags"><span>轮播</span><span>公告</span><span>兑换码</span></div>
+          <div class="feature-visual lyric-visual" aria-hidden="true">
+            <span class="lv-line dim">版本活动 · 官方公告</span>
+            <span class="lv-line on">当前兑换码已更新</span>
+            <span class="lv-line dim">已连接官方接口</span>
+          </div>
+        </article>
+
+        <article class="feature-card" data-fly="right" style="--fly-delay:.08s">
+          <span class="feature-symbol">●</span>
+          <span class="feature-index">02 / LAUNCH</span>
+          <h3>双端启动与计时</h3>
+          <p>启动目标固定为原神本体与云·原神；授权 ADB 后通过前台包名检测累计真实游玩时长，并支持后台保活。</p>
+          <div class="feature-tags"><span>原神本体</span><span>云·原神</span><span>精确计时</span></div>
+          <div class="feature-visual focus-visual" aria-hidden="true">
+            <span></span><span></span><span></span><i>GAME READY</i>
+          </div>
+        </article>
+
+        <article class="feature-card" data-fly="left" style="--fly-delay:.14s">
+          <span class="feature-symbol">◆</span>
+          <span class="feature-index">03 / ACCOUNT</span>
+          <h3>米游社账号</h3>
+          <p>支持米游社网页扫码登录、社区签到与游戏签到、便笺树脂与委托查询，DS 加签沿用原版算法。</p>
+          <div class="feature-tags"><span>扫码登录</span><span>签到</span><span>便笺</span></div>
+          <div class="feature-visual source-visual" aria-hidden="true">
+            <span>登录</span><span>签到</span><span>便笺</span><span>DS 加签</span>
+          </div>
+        </article>
+
+        <article class="feature-card" data-fly="right" style="--fly-delay:.2s">
+          <span class="feature-symbol">▲</span>
+          <span class="feature-index">04 / GACHA</span>
+          <h3>祈愿静默分析</h3>
+          <p>在游戏内打开祈愿历史后自动捕获临时只读链接并分页拉取、去重统计；无记录时提示「请打开程序」，也可手动上传 UIGF JSON / CSV。</p>
+          <div class="feature-tags"><span>静默截取</span><span>保底统计</span><span>手动上传</span></div>
+          <div class="feature-visual theme-visual" aria-hidden="true">
+            <img src="assets/bg.webp" alt="" decoding="async" />
+            <div><i style="background:#1d5a86"></i><i style="background:#3a7ba8"></i><i style="background:#86b59a"></i><i style="background:#171717"></i><i style="background:#f4f4f1"></i></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="feature-wide" data-fly="up">
+        <div><span>5</span><p>个正式发行版 · 同一签名证书。<br />诊断日志、连接状态与一键重启随时可查。</p></div>
+        <a href="#versions">查看历史版本 <svg><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section signature" id="signature">
+    <div class="wrap">
+      <div class="section-head" data-fly="up">
+        <div class="eyebrow"><span>04</span>SIGNATURE / 签名校验</div>
+        <div class="head-grid">
+          <h2>一份签名，<br /><em>一直沿用</em>。</h2>
+          <div class="head-copy">
+            <p>自 v0.1.0-android 起所有正式包使用本应用专用密钥，V1（JAR）+ V2 + V3 三方案签署。密钥仅存于私有签名仓库，不随公开源码分发。</p>
+            <span>换证书需重新授权 Axeron；同证书可直接覆盖升级。</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sig-grid" data-fly="up">
+        <div class="sig-card">
+          <span class="aside-label">证书指纹</span>
+          <dl>
+            <div><dt>包名</dt><dd>com.fufu.launcher</dd></div>
+            <div><dt>签名方案</dt><dd>V1 + V2 + V3（RSA 2048 / SHA256withRSA）</dd></div>
+            <div><dt>证书 SHA-256</dt><dd class="mono">AA:A1:2F:A4:F7:65:A3:16:60:00:39:62:6B:E1:2A:BB:AC:66:23:F4:86:3F:FB:DF:FB:4E:B3:A1:95:0A:11:18</dd></div>
+            <div><dt>证书 SHA-1</dt><dd class="mono">CC:4D:C6:47:C7:EA:04:95:A6:C8:0F:B7:D6:B5:3E:09:D2:16:1B:C3</dd></div>
+          </dl>
+        </div>
+        <div class="sig-card sig-cmd">
+          <span class="aside-label">本地校验</span>
+          <pre><code>apksigner verify --verbose \
+  --min-sdk-version 23 \
+  FufuLauncher-Android-v0.1.5.apk</code></pre>
+          <p>v1 / v2 / v3 均应显示 <b>true</b>，证书 SHA-256 与上表一致。完整校验说明见仓库 README。</p>
+          <a class="inline-link" href="https://github.com/whr0115/FufuLauncher-Android/blob/main/README.md#%E7%AD%BE%E5%90%8D%E8%AF%81%E4%B9%A6%E6%A0%A1%E9%AA%8C" target="_blank" rel="noreferrer">README 校验章节 <svg><use href="#i-arrow"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section versions" id="versions">
+    <div class="wrap">
+      <div class="section-head" data-fly="up">
+        <div class="eyebrow"><span>05</span>RELEASES / 历史版本</div>
+        <div class="head-grid">
+          <h2>每一次<br /><em>更新</em>。</h2>
+          <div class="head-copy">
+            <p>下方列出最近的发行说明；点击版本号直接下载对应 APK，完整记录见 GitHub Releases。</p>
+            <span>仅列出修复与更新内容</span>
+          </div>
+        </div>
+      </div>
+      <div class="ver-list" data-fly="up" data-release-list>
+        <div class="ver-row is-latest">
+          <div><b>v0.1.5-android</b><span>最新</span></div>
+          <p>启动目标固定为「原神本体」与「云·原神」；祈愿历史改为在游戏内打开后自动静默截取并分析，无记录时提示「请打开程序」，保留手动上传 UIGF JSON / CSV。</p>
+          <a href="https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.5-android/FufuLauncher-Android-v0.1.5.apk" target="_blank" rel="noreferrer">下载 APK</a>
+        </div>
+        <div class="ver-row">
+          <div><b>v0.1.4-android</b></div>
+          <p>修复三大金刚键遮挡侧边栏「设置」文字、全屏未隐藏系统导航栏的问题；修复 Binder 已连接但右上角仍显示「未授权」的问题。</p>
+          <a href="https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.4-android/FufuLauncher-Android-v0.1.4.apk" target="_blank" rel="noreferrer">下载 APK</a>
+        </div>
+        <div class="ver-row">
+          <div><b>v0.1.3-android</b></div>
+          <p>修复深色卡片黑底黑字导致文字看不清的问题，移除深色主题并统一为浅色高对比界面；新增连接诊断、应用内日志与一键重启。</p>
+          <a href="https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.3-android/FufuLauncher-Android-v0.1.3.apk" target="_blank" rel="noreferrer">下载 APK</a>
+        </div>
+        <div class="ver-row">
+          <div><b>v0.1.2-android</b></div>
+          <p>修复首页官方资讯一直提示「离线模式」、轮播图与兑换码无法显示的问题。</p>
+          <a href="https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.2-android/FufuLauncher-Android-v0.1.2.apk" target="_blank" rel="noreferrer">下载 APK</a>
+        </div>
+        <div class="ver-row">
+          <div><b>v0.1.1-android</b></div>
+          <p>修复无法通过 Axeron / Shizuku 连接 ADB 的问题；修复界面为竖屏且样式与原版不符的问题，恢复横屏布局与原版视觉。</p>
+          <a href="https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.1-android/FufuLauncher-Android-v0.1.1.apk" target="_blank" rel="noreferrer">下载 APK</a>
+        </div>
+      </div>
+      <div class="versions-foot">
+        <a href="https://github.com/whr0115/FufuLauncher-Android/releases" target="_blank" rel="noreferrer">全部 Releases <svg><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+    <div class="ghost-section ghost-styles" aria-hidden="true">RELEASES</div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <img src="assets/icon.webp" alt="" width="28" height="28" />
+      <div>
+        <b>芙芙启动器 Android</b>
+        <span>FufuLauncher-Standalone 的 Android 移植版</span>
+      </div>
+    </div>
+    <div class="foot-links">
+      <a href="https://github.com/whr0115/FufuLauncher-Android" target="_blank" rel="noreferrer">GitHub 仓库</a>
+      <a href="https://github.com/whr0115/FufuLauncher-Android/releases" target="_blank" rel="noreferrer">Releases</a>
+      <a href="https://github.com/whr0115/FufuLauncher-Android/blob/main/README.md" target="_blank" rel="noreferrer">README</a>
+      <a href="https://github.com/Liu-Nian-0L0/FufuLauncher-Standalone" target="_blank" rel="noreferrer">上游原版</a>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>MIT License · 开源、免费、无广告</span>
+    <span>与米哈游、HoYoverse 及原开发团队均无官方隶属关系</span>
+  </div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>
