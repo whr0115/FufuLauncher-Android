@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +56,7 @@ enum class Tab(val label: String, val icon: ImageVector) {
     GAMES("游戏", Icons.Rounded.SportsEsports),
     ACCOUNT("账号", Icons.Rounded.AccountCircle),
     GACHA("祈愿", Icons.Rounded.Casino),
+    TUTORIAL("教程", Icons.Rounded.Speed),
     SETTINGS("设置", Icons.Rounded.Settings),
 }
 
@@ -162,6 +164,7 @@ fun MainScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
                         Tab.GAMES -> GameScreen(prefs, onRequestShizuku)
                         Tab.ACCOUNT -> AccountScreen(prefs, onRequestShizuku)
                         Tab.GACHA -> GachaScreen()
+                        Tab.TUTORIAL -> TutorialScreen()
                         Tab.SETTINGS -> SettingsScreen(prefs, onRequestShizuku)
                     }
                 }

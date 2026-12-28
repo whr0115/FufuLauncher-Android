@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,7 +51,6 @@ private fun restartApp(context: Context) {
 fun SettingsScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
     val context = LocalContext.current
     var oversea by remember { mutableStateOf(prefs.useOversea) }
-    var server by remember { mutableStateOf(prefs.serverBaseUrl) }
     var showNotices by remember { mutableStateOf(false) }
     var showLog by remember { mutableStateOf(false) }
     var diag by remember { mutableStateOf(ShizukuBridge.diagnostic()) }
@@ -111,8 +109,6 @@ fun SettingsScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
                         Text("国际服内容", Modifier.weight(1f))
                         Switch(checked = oversea, onCheckedChange = { oversea = it; prefs.useOversea = it })
                     }
-                    OutlinedTextField(value = server, onValueChange = { server = it; prefs.serverBaseUrl = it },
-                        Modifier.fillMaxWidth(), singleLine = true, label = { Text("自托管服务地址") })
                 }
             }
         }

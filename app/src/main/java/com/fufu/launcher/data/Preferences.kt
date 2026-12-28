@@ -5,10 +5,6 @@ import android.content.Context
 class Preferences(context: Context) {
     private val sp = context.getSharedPreferences("fufu_launcher", Context.MODE_PRIVATE)
 
-    var serverBaseUrl: String
-        get() = sp.getString("server_base_url", "http://127.0.0.1:8765") ?: "http://127.0.0.1:8765"
-        set(value) = sp.edit().putString("server_base_url", value).apply()
-
     var useOversea: Boolean
         get() = sp.getBoolean("use_oversea", false)
         set(value) = sp.edit().putBoolean("use_oversea", value).apply()

@@ -15,6 +15,7 @@
 | 祈愿静默截取分析与本地导入 | `services/GachaCapture.kt`、`services/GachaService.kt`、`ui/GachaScreen.kt` | ADB logcat 捕获游戏自身打印的临时 `authkey` 链接 → 官方 `getGachaLog` 全量分页去重统计；另支持 UIGF JSON / CSV 手动上传 |
 | DS 加签与请求头 | `data/BbsSigner.kt` | `DynamicSecretProvider.cs` / `HeaderSalts.cs` |
 | 主题、图标与许可声明 | `ui/Theme.kt`、`res/font/`、`res/raw/notices.md` | 按《Android 版素材替换清单与许可声明》迁移 |
+| 120 帧教程与设备自检 | `ui/TutorialScreen.kt`、`services/DeviceCheck.kt` | 新增：刷新率 / SoC / Root / Bootloader / 模块检测，按品牌给出解锁步骤，模块下载与国内镜像测速 |
 
 **未移植（原版中已显式隔离）**：云同步、商城兑换、社区论坛、在线更新、遥测、开发者门户、MCP、游戏注入。
 
@@ -23,6 +24,12 @@
 - 固定横屏（`sensorLandscape`），对应原版 1360×768 宽屏窗口布局。
 - 全屏使用上游 `Assets/bg.png` 背景图 + 半透明遮罩，左侧 NavigationView 风格侧边栏，首页为轮播 Banner + 快捷启动 + 官方资讯双栏，卡片沿用原版 Acrylic 半透明配色。
 - 全局字体 MiSans（小米官方许可协议见 `res/raw/misans_license.pdf`）。
+
+## 「教程」页：120 帧解锁
+
+- 「教程」页内置《原神手机端 120 帧解锁教程（Root 方案）》，进入时自动读取本机：屏幕当前 / 最高刷新率（是否 ≥120Hz）、SoC 与内存、分辨率、架构、Android / MIUI 版本、Root 状态（su / Magisk / KernelSU / APatch）、Bootloader 锁定状态、LSPosed / 沃沃头 / 原神安装情况，并给出「能不能开 120 帧」的结论。
+- 解锁 Bootloader 的步骤按当前品牌动态显示（小米 / Redmi 的 Mi Unlock 与 168 小时等待、一加 / Pixel 的 `fastboot flashing unlock`、荣耀 / 华为与 vivo 官方不支持等）。
+- 模块下载区列出 Magisk、LSPosed、沃沃头 vovotool（原神专用，推荐）、UnityFPSUnlocker、iUnlocker GLTool 的 GitHub 地址与镜像下载；国内镜像区提供 gh-proxy 系列线路，可在应用内实测延迟后自动选最快的一条。
 
 ## Shizuku / Axeron / 无线 ADB 授权（计时必需）
 
