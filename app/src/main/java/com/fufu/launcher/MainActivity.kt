@@ -13,6 +13,7 @@ import com.fufu.launcher.services.DiagnosticLog
 import com.fufu.launcher.services.PlayTimeService
 import com.fufu.launcher.services.ShizukuBridge
 import com.fufu.launcher.ui.MainScreen
+import com.fufu.launcher.ui.FufuAdaptiveRoot
 import com.fufu.launcher.ui.FufuTheme
 import rikka.shizuku.Shizuku
 
@@ -38,11 +39,14 @@ class MainActivity : ComponentActivity() {
         startForegroundService(Intent(this, PlayTimeService::class.java))
         setContent {
             FufuTheme {
-                MainScreen(prefs = prefs, onRequestShizuku = {
-                    if (ShizukuBridge.isAvailable()) {
-                        ShizukuBridge.requestPermission { }
-                    }
-                })
+                // 全局自适应缩放：手机横屏整体缩小、平板放大，详见 Theme.kt 的 FufuAdaptiveRoot
+                FufuAdaptiveRoot {
+                    MainScreen(prefs = prefs, onRequestShizuku = {
+                        if (ShizukuBridge.isAvailable()) {
+                            ShizukuBridge.requestPermission { }
+                        }
+                    })
+                }
             }
         }
     }

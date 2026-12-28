@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -332,6 +333,9 @@ private fun SelfCheckCard(check: DeviceCheck?, probing: Boolean, onRefresh: () -
             Spacer(Modifier.height(2.dp))
             Text(verdict(check), fontSize = 12.sp, fontWeight = FontWeight.Bold,
                 color = FufuColors.OnSurfaceText)
+            val config = LocalConfiguration.current
+            val tablet = config.smallestScreenWidthDp >= FUFU_TABLET_SHORT_SIDE
+            CheckLine("适配模式", if (tablet) "平板布局（已按屏幕宽度放大）" else "手机布局（已缩小适配）", null)
             Text("说明：检测不到 Root 不一定表示没 Root（Magisk 开了隐藏 / 随机包名时可能读不到）；" +
                 "若系统设置里有 120Hz 档位但这里最高值没到 120，请先到「设置 → 显示 → 屏幕刷新率」切到最高档再点重新检测。",
                 fontSize = 11.sp, color = FufuColors.OnSurfaceSub)

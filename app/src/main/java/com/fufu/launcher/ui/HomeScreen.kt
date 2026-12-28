@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -113,149 +116,186 @@ fun HomeScreen(prefs: Preferences) {
         }
     }
 
+    // 窄屏（手机横屏逻辑宽度约 800dp）改单栏纵向滚动，宽屏保持左右双栏
+    val compact = LocalConfiguration.current.screenWidthDp < 720
+    if (compact) {
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            HomeBanner(banners, bannerIdx, { bannerIdx = it }, context)
+            HomeQuickCard(prefs)
+            HomeCodesCard(codes)
+            items.forEach { item -> HomeItemCard(item) }
+            Spacer(Modifier.height(8.dp))
+        }
+        return
+    }
+
     Row(
         modifier = Modifier.fillMaxSize(),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // 左栏：轮播 Banner + 快捷启动
         Column(Modifier.weight(1.12f).fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            val current = banners.getOrNull(bannerIdx % maxOf(1, banners.size))
-            val bannerBitmap = rememberNetworkBitmap(current?.banner)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(190.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable {
-                        val link = current?.url
-                        if (!link.isNullOrBlank() && link.startsWith("http")) {
-                            runCatching {
-                                context.startActivity(
-                                    android.content.Intent(android.content.Intent.ACTION_VIEW,
-                                        android.net.Uri.parse(link))
-                                )
-                            }
-                        }
-                    }
-            ) {
-                if (bannerBitmap != null) {
-                    Image(bannerBitmap, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                } else {
-                    Image(
-                        painterResource(R.drawable.bg), null, Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                }
-                Box(
-                    Modifier.fillMaxSize().background(
-                        androidx.compose.ui.graphics.Brush.verticalGradient(
-                            listOf(Color(0x00000000), Color(0xAA000000), Color(0xDD000000))
-                        )
-                    )
-                )
-                Column(
-                    Modifier.align(Alignment.BottomStart).padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text("官方资讯 · 轮播", fontSize = 11.sp, color = FufuColors.Accent,
-                        fontWeight = FontWeight.Bold)
-                    Text(
-                        current?.title ?: items.firstOrNull()?.title ?: "芙芙启动器 Android 版",
-                        color = Color.White, fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.titleLarge, maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                if (banners.size > 1) {
-                    Row(
-                        Modifier.align(Alignment.TopEnd).padding(10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Box(Modifier.size(28.dp).clip(CircleShape)
-                            .background(Color(0x88000000)).clickable {
-                                bannerIdx = (bannerIdx - 1 + banners.size) % banners.size
-                            }, contentAlignment = Alignment.Center) {
-                            Text("‹", color = Color.White, fontSize = 20.sp)
-                        }
-                        Box(Modifier.size(28.dp).clip(CircleShape)
-                            .background(Color(0x88000000)).clickable {
-                                bannerIdx = (bannerIdx + 1) % banners.size
-                            }, contentAlignment = Alignment.Center) {
-                            Text("›", color = Color.White, fontSize = 20.sp)
-                        }
-                    }
-                }
-            }
-
-            FufuCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("快捷启动", style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                        Spacer(Modifier.weight(1f))
-                        Text(
-                            if (ShizukuBridge.hasPermission()) "ADB 已接管" else "未连接 ADB",
-                            fontSize = 11.sp,
-                            color = if (ShizukuBridge.hasPermission()) FufuColors.StatusOk else FufuColors.StatusBad
-                        )
-                    }
-                    Text("目标游戏：${GamePackages.labelOf(prefs.selectedGamePackage)}（${prefs.selectedGamePackage}）",
-                        fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(
-                            onClick = { ShizukuBridge.launchGame(prefs.selectedGamePackage) },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = FufuColors.Primary,
-                                contentColor = Color(0xFF101016)
-                            )
-                        ) { Text("启动游戏") }
-                        Button(
-                            onClick = { ShizukuBridge.optimizeBackground(prefs.selectedGamePackage) },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = FufuColors.CardButton,
-                                contentColor = MaterialTheme.colorScheme.onSurface
-                            )
-                        ) { Text("后台保活") }
-                    }
-                    Text(status, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            HomeBanner(banners, bannerIdx, { bannerIdx = it }, context)
+            HomeQuickCard(prefs)
         }
 
         // 右栏：兑换码 + 官方公告列表
         Column(Modifier.weight(1f).fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (codes.isNotEmpty()) {
-                FufuCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(14.dp)) {
-                        Text("当前兑换码", style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold, color = FufuColors.Accent)
-                        Spacer(Modifier.height(6.dp))
-                        Text(codes.take(6).joinToString("   "), fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurface)
-                    }
-                }
-            }
+            HomeCodesCard(codes)
             LazyColumn(
                 modifier = Modifier.fillMaxSize().weight(1f),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(items) { item ->
-                    FufuCard(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(12.dp)) {
-                            Text(item.title, fontWeight = FontWeight.Bold, fontSize = 14.sp,
-                                color = MaterialTheme.colorScheme.onSurface, maxLines = 1,
-                                overflow = TextOverflow.Ellipsis)
-                            if (item.subtitle.isNotBlank()) {
-                                Spacer(Modifier.height(3.dp))
-                                Text(item.subtitle, fontSize = 11.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
+                items(items) { item -> HomeItemCard(item) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeBanner(
+    banners: List<FeedItem>,
+    bannerIdx: Int,
+    onIdx: (Int) -> Unit,
+    context: android.content.Context
+) {
+    val current = banners.getOrNull(bannerIdx % maxOf(1, banners.size))
+    val bannerBitmap = rememberNetworkBitmap(current?.banner)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(190.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable {
+                val link = current?.url
+                if (!link.isNullOrBlank() && link.startsWith("http")) {
+                    runCatching {
+                        context.startActivity(
+                            android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse(link))
+                        )
                     }
                 }
+            }
+    ) {
+        if (bannerBitmap != null) {
+            Image(bannerBitmap, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        } else {
+            Image(
+                painterResource(R.drawable.bg), null, Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        }
+        Box(
+            Modifier.fillMaxSize().background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    listOf(Color(0x00000000), Color(0xAA000000), Color(0xDD000000))
+                )
+            )
+        )
+        Column(
+            Modifier.align(Alignment.BottomStart).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text("官方资讯 · 轮播", fontSize = 11.sp, color = FufuColors.Accent,
+                fontWeight = FontWeight.Bold)
+            Text(
+                current?.title ?: banners.firstOrNull()?.title ?: "芙芙启动器 Android 版",
+                color = Color.White, fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleLarge, maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        if (banners.size > 1) {
+            Row(
+                Modifier.align(Alignment.TopEnd).padding(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Box(Modifier.size(28.dp).clip(CircleShape)
+                    .background(Color(0x88000000)).clickable {
+                        onIdx((bannerIdx - 1 + banners.size) % banners.size)
+                    }, contentAlignment = Alignment.Center) {
+                    Text("‹", color = Color.White, fontSize = 20.sp)
+                }
+                Box(Modifier.size(28.dp).clip(CircleShape)
+                    .background(Color(0x88000000)).clickable {
+                        onIdx((bannerIdx + 1) % banners.size)
+                    }, contentAlignment = Alignment.Center) {
+                    Text("›", color = Color.White, fontSize = 20.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeQuickCard(prefs: Preferences) {
+    FufuCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("快捷启动", style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Spacer(Modifier.weight(1f))
+                Text(
+                    if (ShizukuBridge.hasPermission()) "ADB 已接管" else "未连接 ADB",
+                    fontSize = 11.sp,
+                    color = if (ShizukuBridge.hasPermission()) FufuColors.StatusOk else FufuColors.StatusBad
+                )
+            }
+            Text("目标游戏：${GamePackages.labelOf(prefs.selectedGamePackage)}（${prefs.selectedGamePackage}）",
+                fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(
+                    onClick = { ShizukuBridge.launchGame(prefs.selectedGamePackage) },
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = FufuColors.Primary,
+                        contentColor = Color(0xFF101016)
+                    )
+                ) { Text("启动游戏") }
+                Button(
+                    onClick = { ShizukuBridge.optimizeBackground(prefs.selectedGamePackage) },
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = FufuColors.CardButton,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    )
+                ) { Text("后台保活") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeCodesCard(codes: List<String>) {
+    if (codes.isNotEmpty()) {
+        FufuCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(14.dp)) {
+                Text("当前兑换码", style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold, color = FufuColors.Accent)
+                Spacer(Modifier.height(6.dp))
+                Text(codes.take(6).joinToString("   "), fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeItemCard(item: FeedItem) {
+    FufuCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp)) {
+            Text(item.title, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurface, maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
+            if (item.subtitle.isNotBlank()) {
+                Spacer(Modifier.height(3.dp))
+                Text(item.subtitle, fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -74,7 +75,11 @@ fun MainScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
         )
         FufuBackdrop(Modifier.fillMaxSize())
 
-        Row(Modifier.fillMaxSize()) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+        // 宽屏下内容别拉得太散：大平板（1200dp+）时限制内容宽度并居中留白。
+        val contentMaxW = maxWidth.coerceAtMost(1100.dp)
+        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center) {
+            Row(Modifier.width(contentMaxW).fillMaxHeight()) {
             // 左侧导航栏（对应原版 NavigationView PaneDisplayMode="Left"）
             Column(
                 modifier = Modifier
@@ -169,6 +174,8 @@ fun MainScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
                     }
                 }
             }
+            }
+        }
         }
     }
 }
