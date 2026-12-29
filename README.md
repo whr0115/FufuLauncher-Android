@@ -8,7 +8,7 @@
 |---|---|---|
 | 首页轮播 / 官方公告 / 兑换码 | `services/FeedService.kt`、`ui/HomeScreen.kt` | `hyp-api` / `hk4e-ann-api` / `ApiEndpoints.cs` |
 | 固定白名单拉起手机游戏 | `data/GamePackages.kt`、`services/ShizukuBridge.kt`、`ui/GameScreen.kt` | `GameLauncherService`（exe → 包名）；可选目标仅 `com.miHoYo.Yuanshen`（原神本体）与 `com.miHoYo.cloudgames.ys`（云·原神） |
-| 精确游玩时长统计 | `services/PlayTimeService.kt`、`data/PlayTimeStore.kt` | `GamePlayTimeStore`（Windows 进程轮询 → `dumpsys` 前台检测，UTC 时段合并，写入 `game_play_time.json` 兼容格式） |
+| 精确游玩时长统计 | `services/GameWatchService.kt`、`data/PlayTimeStore.kt` | `GamePlayTimeStore`（Windows 进程轮询 → 无障碍窗口事件确认前台游戏，UTC 时段合并，写入 `game_play_time.json` 兼容格式） |
 | 米游社网页登录 / Cookie | `ui/LoginWebView.kt`、`data/Preferences.kt` | `LoginQrWindow` / `AccountManager` |
 | 社区签到 + 游戏签到 | `services/AccountServices.kt` | `Services/Checkin/*` |
 | 便笺（树脂/委托/派遣） | `services/AccountServices.kt` | `Services/MiHoYo/DailyNote/*` |
@@ -44,7 +44,11 @@ Android 沙盒不允许普通 App 读取其他 App 进程，因此计时与可�
 
 **使用 Shizuku：** 开启「开发者选项 → 无线调试」，在 Shizuku 中授权本应用即可；无线调试在手机重启后通常需要重新配对。
 
-授权后选择游戏包名点「启动游戏」，前台服务每 5 秒用 `dumpsys activity activities` 验证前台包名，只累计可证实的时段；不授权时界面可用，但无法自动统计时长。
+时长统计采用**无障碍窗口事件**驱动（`GameWatchService`，只读前台包名，不读取页面内容）：
+- 只有《原神》或《云·原神》位于前台时才开始计时，并在计时期间显示一条低优先级通知（「正在统计《原神》游玩时长」）；
+- 离开游戏、关闭「启用游玩时长统计」开关或退出应用时，立即结束计时并撤掉通知；从未进入游戏时不会出现任何通知；
+- 在「游戏管理」页可看到「前台监测：已开启 / 未开启」；未开启时点「去开启无障碍」手动开启，已授权 Shizuku 时可点「Shizuku 一键开启」；
+- 已授权 Shizuku 时，每 5 秒用 `dumpsys activity activities` 复核前台包名，防止漏事件；未授权时仅靠无障碍事件判断，仍可统计。
 
 ## 构建与正式签名
 
@@ -100,6 +104,6 @@ apksigner verify --verbose --min-sdk-version 23 FufuLauncher-Android-v0.1.2.apk
 ## 启动目标与祈愿记录
 
 - 启动目标固定为两项：`com.miHoYo.Yuanshen`（原神本体）与 `com.miHoYo.cloudgames.ys`（云·原神）；不支持自定义包名或选择其他应用。
-- 祈愿记录由前台服务静默监听 logcat：在游戏内打开「祈愿 → 历史记录」时，客户端会自行输出带只读临时 `authkey` 的官方链接；应用捕获后分页请求 `getGachaLog`（卡池 100/200/301/302/400/500），去重合并存入本机私有目录 `gacha_records.json`，全程不弹提示、不读游戏私有目录、不修改游戏数据。
+- 祈愿记录由常驻线程静默监听 logcat（由应用启动及无障碍服务连接时拉起）：在游戏内打开「祈愿 → 历史记录」时，客户端会自行输出带只读临时 `authkey` 的官方链接；应用捕获后分页请求 `getGachaLog`（卡池 100/200/301/302/400/500），去重合并存入本机私有目录 `gacha_records.json`，全程不弹提示、不读游戏私有目录、不修改游戏数据。
 - 本地尚无记录时，进入「祈愿」页只显示「请打开程序」；抓到后自动展示总览、各卡池统计与最近记录，也可点「上传记录」手动导入 UIGF JSON / CSV。
 - 抓取依赖已授权的 ADB/Shell 与游戏日志中确实出现 `authkey=` 链接；具体机型/客户端版本是否打印需真机验证，可在「设置」的诊断日志中查看 `[GACHA]` 条目。

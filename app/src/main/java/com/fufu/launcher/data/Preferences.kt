@@ -31,6 +31,10 @@ class Preferences(context: Context) {
         get() = sp.getBoolean("tracking_enabled", true)
         set(value) = sp.edit().putBoolean("tracking_enabled", value).apply()
 
+    var notificationAsked: Boolean
+        get() = sp.getBoolean("notif_asked", false)
+        set(value) = sp.edit().putBoolean("notif_asked", value).apply()
+
     var agreed: Boolean
         get() = sp.getBoolean("agreed", false)
         set(value) = sp.edit().putBoolean("agreed", value).apply()

@@ -1,5 +1,7 @@
 package com.fufu.launcher.ui
 
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +20,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +36,10 @@ import androidx.compose.ui.unit.sp
 import com.fufu.launcher.data.GamePackages
 import com.fufu.launcher.data.Preferences
 import com.fufu.launcher.data.PlayTimeStore
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.fufu.launcher.services.GameWatchService
 import com.fufu.launcher.services.ShizukuBridge
 
 @Composable
@@ -43,7 +50,19 @@ fun GameScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
     var status by remember { mutableStateOf("") }
     var tracking by remember { mutableStateOf(prefs.trackingEnabled) }
     var installed by remember { mutableStateOf(setOf<String>()) }
+    var accessOn by remember { mutableStateOf(GameWatchService.isEnabled(context)) }
+    var accessMsg by remember { mutableStateOf("") }
     val authorized = ShizukuBridge.hasPermission()
+
+    // 从系统无障碍设置返回时刷新状态
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) accessOn = GameWatchService.isEnabled(context)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     LaunchedEffect(Unit) {
         installed = GamePackages.all.map { it.packageName }.filter { p ->
@@ -60,17 +79,48 @@ fun GameScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
             Spacer(Modifier.height(6.dp))
             FufuCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Shizuku 状态：${if (authorized) "已授权（可精确计时）" else "未授权"}")
-                    if (!authorized) {
-                        Text("使用 Axeron 接管时：确认「设置 → AX-权限接管」已开启，并在 Axeron「特权」页允许「芙芙启动器」（AX 隐身模式下必须手动允许）；使用 Shizuku 时在其授权页允许本应用。授权后可读取前台游戏并精确计时。",
-                            style = MaterialTheme.typography.bodySmall)
-                        Button(onClick = onRequestShizuku, Modifier.fillMaxWidth()) { Text("请求 Shizuku 授权") }
-                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("启用游玩时长统计", Modifier.weight(1f))
                         Switch(checked = tracking, onCheckedChange = {
-                            tracking = it; prefs.trackingEnabled = it
+                            tracking = it
+                            prefs.trackingEnabled = it
+                            if (!it) GameWatchService.stopNow()
                         })
+                    }
+                    Text("只在《原神》/《云·原神》位于前台时计时，并只在计时期间显示通知；没有计时或关掉开关时通知会立即撤掉。",
+                        style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        "前台监测：${if (accessOn) "已开启" else "未开启"}" +
+                            (if (accessOn) "" else "（无法识别是否在游戏中，不会计时）"),
+                        color = if (accessOn) FufuColors.StatusOk else FufuColors.StatusBad
+                    )
+                    if (!accessOn) {
+                        Text("点「去开启无障碍」，在系统无障碍页的「已下载的应用」里找到「芙芙启动器」打开开关；已授权 Shizuku 时可直接「一键开启」。",
+                            style = MaterialTheme.typography.bodySmall)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                }
+                            }, modifier = Modifier.weight(1f)) { Text("去开启无障碍") }
+                            if (authorized) {
+                                Button(onClick = {
+                                    val ok = GameWatchService.enableViaShell(context)
+                                    accessOn = GameWatchService.isEnabled(context)
+                                    accessMsg = if (ok) "已通过 Shizuku 开启无障碍监测" else "自动开启未生效，请手动去无障碍设置里开启"
+                                }, modifier = Modifier.weight(1f)) { Text("Shizuku 一键开启") }
+                            }
+                        }
+                        if (accessMsg.isNotBlank()) Text(accessMsg, style = MaterialTheme.typography.bodySmall)
+                    }
+                    Text("Shizuku 状态：${if (authorized) "已授权" else "未授权"}")
+                    if (!authorized) {
+                        Text("使用 Axeron 接管时：确认「设置 → AX-权限接管」已开启，并在 Axeron「特权」页允许「芙芙启动器」（AX 隐身模式下必须手动允许）；使用 Shizuku 时在其授权页允许本应用。授权后可用 Shizuku 一键开启无障碍、启动游戏，并复核计时期间的前台应用。",
+                            style = MaterialTheme.typography.bodySmall)
+                        Button(onClick = onRequestShizuku, Modifier.fillMaxWidth()) { Text("请求 Shizuku 授权") }
                     }
                     Text("累计时长：${store.formatDuration(store.totalSeconds())}",
                         style = MaterialTheme.typography.titleMedium)

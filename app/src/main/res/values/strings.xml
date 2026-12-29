@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">用于判断《原神》/《云·原神》是否位于前台：只在这两款游戏运行期间统计游玩时长并显示计时通知，不读取页面内容。</string>
+</resources>

@@ -19,8 +19,8 @@ android {
         applicationId = "com.fufu.launcher"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "0.1.7-android"
+        versionCode = 9
+        versionName = "0.1.8-android"
     }
 
     signingConfigs {
