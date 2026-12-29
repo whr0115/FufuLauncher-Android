@@ -35,6 +35,19 @@ class Preferences(context: Context) {
         get() = sp.getBoolean("notif_asked", false)
         set(value) = sp.edit().putBoolean("notif_asked", value).apply()
 
+    // 更新检查：上次检查时间、已提示过的启动器版本 / 原神版本（同一版本只弹一次）
+    var lastUpdateCheckAt: Long
+        get() = sp.getLong("last_update_check_at", 0L)
+        set(value) = sp.edit().putLong("last_update_check_at", value).apply()
+
+    var lastPromptedLauncherCode: Int
+        get() = sp.getInt("last_prompted_launcher_code", 0)
+        set(value) = sp.edit().putInt("last_prompted_launcher_code", value).apply()
+
+    var lastPromptedGenshinVersion: String
+        get() = sp.getString("last_prompted_genshin_version", "") ?: ""
+        set(value) = sp.edit().putString("last_prompted_genshin_version", value).apply()
+
     var agreed: Boolean
         get() = sp.getBoolean("agreed", false)
         set(value) = sp.edit().putBoolean("agreed", value).apply()

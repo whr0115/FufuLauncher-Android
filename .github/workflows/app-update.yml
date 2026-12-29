@@ -1,0 +1,37 @@
+name: Refresh app-update.json
+
+on:
+  schedule:
+    - cron: "20 1 * * *"   # 每天 09:20（北京时间）回填原神版本号
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Refresh manifest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/update_manifest.py
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- app-update.json; then
+            echo "app-update.json 无变化"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app-update.json
+          git commit -m "chore: refresh app-update.json"
+          git push origin HEAD:main

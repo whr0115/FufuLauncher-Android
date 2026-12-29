@@ -75,6 +75,9 @@ fun MainScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
         )
         FufuBackdrop(Modifier.fillMaxSize())
 
+        // 启动后自动检查更新（fufu.111240.xyz/app-update.json），有新版本弹窗提示
+        UpdateHost(prefs)
+
         BoxWithConstraints(Modifier.fillMaxSize()) {
         // 宽屏下内容别拉得太散：大平板（1200dp+）时限制内容宽度并居中留白。
         val contentMaxW = maxWidth.coerceAtMost(1100.dp)

@@ -16,8 +16,16 @@
 | DS 加签与请求头 | `data/BbsSigner.kt` | `DynamicSecretProvider.cs` / `HeaderSalts.cs` |
 | 主题、图标与许可声明 | `ui/Theme.kt`、`res/font/`、`res/raw/notices.md` | 按《Android 版素材替换清单与许可声明》迁移 |
 | 120 帧教程与设备自检 | `ui/TutorialScreen.kt`、`services/DeviceCheck.kt` | 新增：刷新率 / SoC / Root / Bootloader / 模块检测，按品牌给出解锁步骤，模块下载与国内镜像测速 |
+| 检查更新（启动器 + 原神） | `services/UpdateChecker.kt`、`ui/UpdateDialogs.kt` | 新增：请求 `fufu.111240.xyz/app-update.json`，比较 versionCode 与原神版本号，有新版弹窗并可跳下载页；设置页可手动检查 |
 
-**未移植（原版中已显式隔离）**：云同步、商城兑换、社区论坛、在线更新、遥测、开发者门户、MCP、游戏注入。
+**未移植（原版中已显式隔离）**：云同步、商城兑换、社区论坛、遥测、开发者门户、MCP、游戏注入。
+
+## 检查更新（fufu.111240.xyz/app-update.json）
+
+- 清单地址：`https://fufu.111240.xyz/app-update.json`（GitHub Pages 静态托管，仓库根目录同名文件部署而来；`gh.111240.xyz` 只是下载转发，不能放 JSON）。
+- 结构：`{"launcher": {"versionCode": 10, "versionName": "0.1.9-android", "url": "...", "notes": [...]}, "genshin": {"version": "7.3.0", "url": "..."}, "updatedAt": "..."}`。
+- 客户端：`services/UpdateChecker.kt` 请求清单（带 `?t=` 绕过 Pages 的 10 分钟缓存）→ `versionCode` 大于本机则提示启动器新版本；已安装原神版本（`versionName` 的 x.y.z）小于 `genshin.version` 则提示游戏新版本。启动后自动检查（24 小时一次、同版本只弹一次、失败静默），设置页可手动「检查更新」。
+- 维护：发布新版本时更新根目录 `app-update.json`（versionCode / versionName / notes）。`.github/workflows/app-update.yml` 每天 09:20（北京时间）及 Release 发布后自动执行 `.github/scripts/update_manifest.py`：从 `app/build.gradle.kts` 读版本号、从最新 Release 取说明、从 HoYoPlay 公开接口取 `hk4e_cn` 当前版本号，有变化才提交。无需任何服务器或后端配置。
 
 ## 界面与屏幕方向
 

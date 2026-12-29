@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +32,9 @@ import androidx.compose.ui.unit.sp
 import com.fufu.launcher.data.Preferences
 import com.fufu.launcher.services.DiagnosticLog
 import com.fufu.launcher.services.ShizukuBridge
+import com.fufu.launcher.services.UpdateChecker
+import com.fufu.launcher.services.UpdateResult
+import kotlinx.coroutines.launch
 
 private fun copyText(context: Context, text: String) {
     runCatching {
@@ -56,6 +60,10 @@ fun SettingsScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
     var diag by remember { mutableStateOf(ShizukuBridge.diagnostic()) }
     var logText by remember { mutableStateOf("") }
     var hint by remember { mutableStateOf("") }
+    var updateMsg by remember { mutableStateOf("") }
+    var updateChecking by remember { mutableStateOf(false) }
+    var updateDialog by remember { mutableStateOf<UpdateResult?>(null) }
+    val updateScope = rememberCoroutineScope()
     val notices = remember {
         runCatching {
             context.resources.openRawResource(com.fufu.launcher.R.raw.notices)
@@ -148,6 +156,45 @@ fun SettingsScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
         }
         item {
             FufuCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("检查更新", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "当前版本 ${UpdateChecker.currentVersionName(context)}（versionCode ${UpdateChecker.currentVersionCode(context)}）",
+                        fontSize = 12.sp, color = FufuColors.OnSurfaceText
+                    )
+                    Text("通过 fufu.111240.xyz 检查启动器与《原神》是否有新版本。",
+                        style = MaterialTheme.typography.bodySmall)
+                    if (updateMsg.isNotBlank()) {
+                        Text(updateMsg, fontSize = 12.sp, color = FufuColors.StatusOk)
+                    }
+                    Button(
+                        onClick = {
+                            if (!updateChecking) {
+                                updateChecking = true
+                                updateMsg = "正在检查…"
+                                updateScope.launch {
+                                    val r = UpdateChecker.check(context)
+                                    updateChecking = false
+                                    prefs.lastUpdateCheckAt = System.currentTimeMillis()
+                                    updateMsg = when {
+                                        r.error != null -> "检查失败：${r.error}"
+                                        r.launcher == null && r.genshin == null -> "已是最新版本"
+                                        else -> "发现新版本：" + listOfNotNull(
+                                            r.launcher?.let { "启动器 ${it.versionName}" },
+                                            r.genshin?.let { "《原神》${it.latest}" }
+                                        ).joinToString("、")
+                                    }
+                                    if (r.launcher != null || r.genshin != null) updateDialog = r
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(if (updateChecking) "检查中…" else "检查更新") }
+                }
+            }
+        }
+        item {
+            FufuCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Text("关于与许可", style = MaterialTheme.typography.titleMedium)
                     Text("移植自 FufuLauncher-Standalone（MIT），与原开发团队及米哈游无隶属关系。",
@@ -156,5 +203,17 @@ fun SettingsScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
                 }
             }
         }
+    }
+
+    updateDialog?.let { r ->
+        UpdateDialog(
+            launcher = r.launcher,
+            genshin = r.genshin,
+            onDismiss = { updateDialog = null },
+            onDownload = {
+                updateDialog = null
+                openWebUrl(context, r.launcher?.url ?: r.genshin?.url ?: UpdateChecker.DOWNLOAD_PAGE)
+            }
+        )
     }
 }

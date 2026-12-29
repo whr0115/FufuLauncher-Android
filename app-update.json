@@ -1,0 +1,16 @@
+{
+  "launcher": {
+    "versionCode": 10,
+    "versionName": "0.1.9-android",
+    "url": "https://fufu.111240.xyz/#download",
+    "notes": [
+      "新增：启动时自动检查更新（芙芙启动器 + 《原神》新版本），有新版弹窗提示并可一键前往下载",
+      "设置页新增「检查更新」，可随时手动检查"
+    ]
+  },
+  "genshin": {
+    "version": "7.3.0",
+    "url": "https://fufu.111240.xyz/#download"
+  },
+  "updatedAt": "2026-12-30T00:33:13+08:00"
+}
