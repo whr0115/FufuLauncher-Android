@@ -26,6 +26,8 @@ data class GachaLogItem(
     val time: String,
     val name: String = "",
     val rarity: Int = 0,
+    /** 记录唯一 id（官方 getGachaLog 与 UIGF 都有）。旧数据可能为空。 */
+    val id: String = "",
 )
 
 data class FeedItem(

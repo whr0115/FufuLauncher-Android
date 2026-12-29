@@ -30,6 +30,8 @@ object GachaCapture {
     private var succeededAuthkey = ""
     private var lastAttemptLink = ""
     private var lastFailedAt = 0L
+    @Volatile
+    private var loggedNoAuth = false
 
     fun startLoop(context: Context) {
         if (running) return
@@ -56,8 +58,21 @@ object GachaCapture {
         worker = null
     }
 
+    /** Binder 掉线时调用：下次轮询会记录一次「静默同步暂停」，方便从诊断日志看到掉线时间。 */
+    fun markDisconnected(@Suppress("UNUSED_PARAMETER") context: Context) {
+        loggedNoAuth = false
+    }
+
     private fun once(context: Context) {
-        if (!ShizukuBridge.hasPermission()) return
+        if (!ShizukuBridge.hasPermission()) {
+            // Shizuku 掉线（打开原神后被系统清理等）时明确记一笔，便于排查「接不住」
+            if (!loggedNoAuth) {
+                loggedNoAuth = true
+                DiagnosticLog.append(context, "GACHA", "静默同步暂停：Shizuku 未授权或连接已断开")
+            }
+            return
+        }
+        loggedNoAuth = false
         val log = ShizukuBridge.shell("logcat -d -m 400 -e authkey=")
             .ifBlank { ShizukuBridge.shell("logcat -d -m 80 -e OnGetWebViewPageFinish") }
         val link = findLink(log) ?: return
@@ -135,7 +150,8 @@ object GachaCapture {
                         count = 1,
                         time = r.optString("time", ""),
                         name = r.optString("name", r.optString("item_name", "")),
-                        rarity = r.optInt("rank_type", r.optInt("rarity", 0))
+                        rarity = r.optInt("rank_type", r.optInt("rarity", 0)),
+                        id = r.optString("id", "")
                     ))
                 }
                 if (lastId.isBlank() || lastId == endId || list.length() < 20) break

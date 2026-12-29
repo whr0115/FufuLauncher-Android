@@ -233,12 +233,14 @@ private fun HomeBanner(
 
 @Composable
 private fun HomeQuickCard(prefs: Preferences) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     FufuCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("快捷启动", style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.weight(1f))
+                ShizukuBridge.statusVersion.intValue
                 Text(
                     if (ShizukuBridge.hasPermission()) "ADB 已接管" else "未连接 ADB",
                     fontSize = 11.sp,
@@ -257,7 +259,9 @@ private fun HomeQuickCard(prefs: Preferences) {
                     )
                 ) { Text("启动游戏") }
                 Button(
-                    onClick = { ShizukuBridge.optimizeBackground(prefs.selectedGamePackage) },
+                    onClick = {
+                        ShizukuBridge.keepAlive(ctx, listOf(prefs.selectedGamePackage))
+                    },
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = FufuColors.CardButton,

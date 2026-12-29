@@ -4,6 +4,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -148,6 +150,24 @@ fun SettingsScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
                             logText = DiagnosticLog.read(context)
                             showLog = true
                         }, Modifier.weight(1f)) { Text("查看日志") }
+                    }
+                    Text("防掉线：打开《原神》后若顶部变成「ADB 已断开」，多为系统清理了 Shizuku。把 Shizuku 与芙芙启动器的省电策略设为「无限制」并在最近任务里锁定；也可点下面「后台保活」把它们加入系统白名单（授权后可用，启动游戏时也会自动执行）。",
+                        style = MaterialTheme.typography.bodySmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = {
+                            hint = if (ShizukuBridge.keepAlive(context)) "已把本应用与 Shizuku 加入后台白名单"
+                            else "未授权，无法设置后台白名单"
+                        }, Modifier.weight(1f)) { Text("后台保活") }
+                        Button(onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(
+                                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                        Uri.fromParts("package", context.packageName, null)
+                                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
+                            }
+                        }, Modifier.weight(1f)) { Text("系统应用设置") }
                     }
                     Button(onClick = { restartApp(context) }, Modifier.fillMaxWidth()) {
                         Text("重启本应用（重新连接 ADB）")

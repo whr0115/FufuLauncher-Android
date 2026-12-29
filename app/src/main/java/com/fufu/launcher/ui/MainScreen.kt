@@ -157,9 +157,16 @@ fun MainScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
                             .clickable { tab = Tab.SETTINGS }
                             .padding(horizontal = 12.dp, vertical = 4.dp)
                     ) {
+                        // 读一下 statusVersion，Binder 掉线/恢复时这里会自动刷新
+                        ShizukuBridge.statusVersion.intValue
                         val ok = ShizukuBridge.hasPermission()
+                        val available = ShizukuBridge.isAvailable()
                         Text(
-                            text = if (ok) "● ADB 已连接" else "○ ADB 未授权 · 点此授权",
+                            text = when {
+                                ok -> "● ADB 已连接"
+                                available -> "○ ADB 未授权 · 点此授权"
+                                else -> "○ ADB 已断开 · 点此查看"
+                            },
                             fontSize = 11.sp,
                             color = if (ok) FufuColors.StatusOk else FufuColors.StatusBad
                         )

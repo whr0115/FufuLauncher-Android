@@ -1,5 +1,8 @@
 package com.fufu.launcher.ui
 
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,33 +33,67 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fufu.launcher.data.GachaLogItem
 import com.fufu.launcher.services.GachaService
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun GachaScreen() {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val mainHandler = remember { Handler(Looper.getMainLooper()) }
     var items by remember { mutableStateOf<List<GachaLogItem>>(emptyList()) }
     var message by remember { mutableStateOf("") }
+    var importing by remember { mutableStateOf(false) }
 
     // 后台静默抓取到新记录后自动展示，无需任何手动触发
     LaunchedEffect(Unit) {
         while (true) {
-            items = GachaService.load(context)
+            items = withContext(Dispatchers.IO) { GachaService.load(context) }
             delay(2_000L)
         }
     }
 
+    /** 后台导入：解析/合并都放到 IO 线程，界面按阶段显示「已读取 N 条」。 */
+    fun importFrom(uri: Uri) {
+        if (importing) return
+        importing = true
+        message = "正在读取文件…"
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val text = context.contentResolver.openInputStream(uri)
+                        ?.use { it.readBytes().toString(Charsets.UTF_8) }
+                        ?: throw IllegalStateException("无法读取所选文件")
+                    mainHandler.post {
+                        message = "已读取 ${(text.length / 1024).coerceAtLeast(1)} KB，正在解析…"
+                    }
+                    val imported = GachaService.importText(text) { n ->
+                        mainHandler.post { message = "正在解析：已读取 $n 条记录…" }
+                    }.getOrThrow()
+                    if (imported.isEmpty()) {
+                        throw IllegalStateException("没找到祈愿记录（支持 UIGF v2/v3/v4、官方记录 JSON、CSV）")
+                    }
+                    mainHandler.post { message = "已解析 ${imported.size} 条，正在合并去重…" }
+                    val before = GachaService.load(context)
+                    val merged = GachaService.merge(before, imported)
+                    GachaService.save(context, merged)
+                    Triple(imported.size, (merged.size - before.size).coerceAtLeast(0), merged)
+                }
+            }
+            importing = false
+            result.onSuccess { (read, added, merged) ->
+                items = merged
+                message = "导入完成：读取 $read 条，新增 $added 条，当前共 ${merged.size} 条"
+            }.onFailure {
+                message = "导入失败：${it.message ?: it.javaClass.simpleName}"
+            }
+        }
+    }
+
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        runCatching {
-            val text = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)
-                ?.use { it.readText() }.orEmpty()
-            val imported = GachaService.importText(text).getOrThrow()
-            val merged = GachaService.merge(GachaService.load(context), imported)
-            GachaService.save(context, merged)
-            items = merged
-            message = "已导入 ${imported.size} 条，当前共 ${merged.size} 条"
-        }.onFailure { message = "导入失败：${it.message}" }
+        if (uri != null) importFrom(uri)
     }
 
     LazyColumn(
@@ -66,8 +104,8 @@ fun GachaScreen() {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("祈愿分析", style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.weight(1f))
-                Button(onClick = { picker.launch("*/*") }) {
-                    Text("上传记录")
+                Button(onClick = { picker.launch("*/*") }, enabled = !importing) {
+                    Text(if (importing) "导入中…" else "导入记录")
                 }
             }
             if (message.isNotBlank()) {
@@ -89,7 +127,7 @@ fun GachaScreen() {
                         Text("打开原神或云·原神，进入「祈愿 → 历史记录」后返回，记录会自动截取并分析。",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("也可以点右上角「上传记录」导入 UIGF JSON / CSV。",
+                        Text("也可以点右上角「导入记录」导入 UIGF JSON / CSV（含 UIGF v4 / 星历导出）。",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }

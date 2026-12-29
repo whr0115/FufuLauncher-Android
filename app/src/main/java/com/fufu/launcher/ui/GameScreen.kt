@@ -52,6 +52,8 @@ fun GameScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
     var installed by remember { mutableStateOf(setOf<String>()) }
     var accessOn by remember { mutableStateOf(GameWatchService.isEnabled(context)) }
     var accessMsg by remember { mutableStateOf("") }
+    // 订阅 Binder 状态：打开游戏回来掉线时这里能及时刷新
+    ShizukuBridge.statusVersion.intValue
     val authorized = ShizukuBridge.hasPermission()
 
     // 从系统无障碍设置返回时刷新状态
@@ -176,11 +178,16 @@ fun GameScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
                                 .fold({ "已发送启动指令：${GamePackages.labelOf(pkg)}" }, { "启动失败：${it.message}" })
                         }, Modifier.weight(1f)) { Text("启动游戏") }
                         Button(onClick = {
-                            ShizukuBridge.optimizeBackground(pkg)
-                            status = "已加入后台白名单：${GamePackages.labelOf(pkg)}"
+                            status = if (ShizukuBridge.keepAlive(context, listOf(pkg))) {
+                                "已把本应用、Shizuku 与该游戏加入后台白名单"
+                            } else {
+                                "未授权，无法设置后台白名单"
+                            }
                         }, Modifier.weight(1f)) { Text("后台保活") }
                     }
                     if (status.isNotBlank()) Text(status, style = MaterialTheme.typography.bodySmall)
+                    Text("提示：打开《原神》后若顶部显示「ADB 已断开」，通常是系统清理了 Shizuku。请把 Shizuku 与芙芙启动器的省电策略设为「无限制」，并在最近任务里锁定；「启动游戏」时会自动执行一次后台保活。",
+                        style = MaterialTheme.typography.bodySmall)
                 }
             }
         }

@@ -12,7 +12,7 @@
 | 米游社网页登录 / Cookie | `ui/LoginWebView.kt`、`data/Preferences.kt` | `LoginQrWindow` / `AccountManager` |
 | 社区签到 + 游戏签到 | `services/AccountServices.kt` | `Services/Checkin/*` |
 | 便笺（树脂/委托/派遣） | `services/AccountServices.kt` | `Services/MiHoYo/DailyNote/*` |
-| 祈愿静默截取分析与本地导入 | `services/GachaCapture.kt`、`services/GachaService.kt`、`ui/GachaScreen.kt` | ADB logcat 捕获游戏自身打印的临时 `authkey` 链接 → 官方 `getGachaLog` 全量分页去重统计；另支持 UIGF JSON / CSV 手动上传 |
+| 祈愿静默截取分析与本地导入 | `services/GachaCapture.kt`、`services/GachaService.kt`、`ui/GachaScreen.kt` | ADB logcat 捕获游戏自身打印的临时 `authkey` 链接 → 官方 `getGachaLog` 全量分页去重统计；另支持 UIGF v2/v3/v4（含 `hk4e` 结构）JSON / CSV 导入，带解析进度 |
 | DS 加签与请求头 | `data/BbsSigner.kt` | `DynamicSecretProvider.cs` / `HeaderSalts.cs` |
 | 主题、图标与许可声明 | `ui/Theme.kt`、`res/font/`、`res/raw/notices.md` | 按《Android 版素材替换清单与许可声明》迁移 |
 | 120 帧教程与设备自检 | `ui/TutorialScreen.kt`、`services/DeviceCheck.kt` | 新增：刷新率 / SoC / Root / Bootloader / 模块检测，按品牌给出解锁步骤，模块下载与国内镜像测速 |
@@ -105,6 +105,13 @@ apksigner verify --verbose --min-sdk-version 23 FufuLauncher-Android-v0.1.2.apk
 - 4 个不可分发原字体（`SegoeFluentIcons.ttf`、`icomoon.ttf`、`zh-cn.ttf`、`zh-cn-l.ttf`）已排除在 APK 之外。
 - 游戏角色、图标美术、数据文案沿用上游原文件，分发前请按上游 `docs/THIRD_PARTY.md` 复核。
 
+## ADB / Shizuku 掉线与后台保活
+
+- 新增 `Shizuku.addBinderDeadListener` / `addBinderReceivedListener` 监听：Binder 断开/恢复时写诊断日志（「ADB / Shizuku 连接断开（Binder 丢失）」），并刷新主界面顶部状态（「● ADB 已连接 / ○ ADB 未授权 / ○ ADB 已断开」）。
+- `ShizukuBridge.keepAlive()` 会通过 shell 把本应用、Shizuku（`moe.shizuku.privileged.api`）、Axeron 及可选游戏包加入 `deviceidle` 白名单、`appops RUN_IN_BACKGROUND allow`、`standby-bucket active`；「启动游戏」前自动执行一次，设置页与游戏页也有手动「后台保活」按钮。
+- MIUI 等系统在拉起大型游戏时会清理后台，导致 Shizuku 被杀（打开《原神》后 ADB 掉线、祈愿历史「接不住」）。除上面的白名单外，还需把 Shizuku 与本应用的省电策略设为「无限制」并在最近任务里锁定；设置页有「系统应用设置」按钮直达应用详情。
+- 无障碍监测（`GameWatchService`）在 Shizuku 掉线时仍按窗口事件计时；`GachaCapture` 每 5 秒轮询会自动感知 Shizuku 恢复并继续抓取。
+
 ## 日志与连接诊断
 
 「设置」页提供 ADB / Shizuku / Axeron 连接诊断（Binder、服务版本与 uid、授权检查、`id` Shell 试探）、应用内日志查看与一键复制诊断报告，以及「重启本应用」按钮（用于 Axeron 允许后让新进程重新接收 binder）。日志文件为本应用私有目录下的 `fufu_diag.log`，同时输出到 logcat 标签 `FufuDiag`。
@@ -117,5 +124,8 @@ apksigner verify --verbose --min-sdk-version 23 FufuLauncher-Android-v0.1.2.apk
 
 - 启动目标固定为两项：`com.miHoYo.Yuanshen`（原神本体）与 `com.miHoYo.cloudgames.ys`（云·原神）；不支持自定义包名或选择其他应用。
 - 祈愿记录由常驻线程静默监听 logcat（由应用启动及无障碍服务连接时拉起）：在游戏内打开「祈愿 → 历史记录」时，客户端会自行输出带只读临时 `authkey` 的官方链接；应用捕获后分页请求 `getGachaLog`（卡池 100/200/301/302/400/500），去重合并存入本机私有目录 `gacha_records.json`，全程不弹提示、不读游戏私有目录、不修改游戏数据。
-- 本地尚无记录时，进入「祈愿」页只显示「请打开程序」；抓到后自动展示总览、各卡池统计与最近记录，也可点「上传记录」手动导入 UIGF JSON / CSV。
+- 本地尚无记录时，进入「祈愿」页只显示「请打开程序」；抓到后自动展示总览、各卡池统计与最近记录，也可点「导入记录」手动导入。
+- 导入在后台线程执行并逐阶段提示：「正在读取文件…」→「正在解析：已读取 N 条记录…」→「正在合并去重…」→「导入完成：读取 X 条，新增 Y 条，当前共 Z 条」。
+- 导入支持 UIGF v4.x（`{info, hk4e:[{uid, list}]}`）、UIGF v2/v3（顶层 `list`）、官方 `getGachaLog` JSON、裸数组与 CSV；记录按 `id` 去重（十连里同一种三星不会误合并），旧的无 `id` 记录按指纹计数兼容。
+- 记录抓取/导入失败（如 Shizuku 断开）会写一条「静默同步暂停」日志，便于排查掉线时间。
 - 抓取依赖已授权的 ADB/Shell 与游戏日志中确实出现 `authkey=` 链接；具体机型/客户端版本是否打印需真机验证，可在「设置」的诊断日志中查看 `[GACHA]` 条目。

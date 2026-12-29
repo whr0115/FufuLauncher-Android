@@ -7,6 +7,7 @@ package com.fufu.launcher.services
 
 import android.content.Context
 import android.content.pm.PackageManager
+import androidx.compose.runtime.mutableIntStateOf
 import moe.shizuku.server.IShizukuService
 import rikka.shizuku.Shizuku
 import java.io.FileInputStream
@@ -14,9 +15,35 @@ import java.io.FileInputStream
 object ShizukuBridge {
     private const val REQ_CODE = 1001
     private var appContext: Context? = null
+    private var listenersRegistered = false
+
+    /** Compose 可观察的状态版本号：Binder 断开 / 恢复时自增，界面据此刷新连接状态。 */
+    val statusVersion = mutableIntStateOf(0)
 
     fun init(context: Context) {
         appContext = context.applicationContext
+        registerBinderListeners()
+    }
+
+    /** 监听 Binder 掉线/恢复（打开游戏后被系统清理是常见原因），并写入诊断日志。 */
+    private fun registerBinderListeners() {
+        if (listenersRegistered) return
+        listenersRegistered = true
+        runCatching {
+            Shizuku.addBinderDeadListener {
+                statusVersion.intValue++
+                appContext?.let { c ->
+                    DiagnosticLog.append(c, "AUTH", "ADB / Shizuku 连接断开（Binder 丢失）")
+                    GachaCapture.markDisconnected(c)
+                }
+            }
+        }
+        runCatching {
+            Shizuku.addBinderReceivedListener {
+                statusVersion.intValue++
+                appContext?.let { c -> DiagnosticLog.append(c, "AUTH", "ADB / Shizuku 连接恢复（Binder 已就绪）") }
+            }
+        }
     }
 
     fun isAvailable(): Boolean = runCatching { Shizuku.getBinder() != null }.getOrDefault(false)
@@ -94,6 +121,8 @@ object ShizukuBridge {
     }
 
     fun launchGame(packageName: String): Result<Unit> = runCatching {
+        // 拉起游戏前先把自己、Shizuku 和游戏加入系统后台白名单，降低打开原神后被清理导致掉线的概率
+        appContext?.let { keepAlive(it, listOf(packageName)) }
         val cmd = "monkey -p $packageName -c android.intent.category.LAUNCHER 1"
         val out = shell(cmd)
         appContext?.let { DiagnosticLog.append(it, "LAUNCH", "$packageName -> ${out.trim().take(160).replace('\n', ' ')}") }
@@ -106,6 +135,33 @@ object ShizukuBridge {
     fun optimizeBackground(packageName: String) {
         shell("cmd appops set $packageName RUN_IN_BACKGROUND allow")
         shell("dumpsys deviceidle whitelist +$packageName")
+    }
+
+    /**
+     * 后台保活：把本应用、Shizuku / Axeron 以及（可选的）游戏包加入系统白名单。
+     * 系统清理后台是「打开原神后 ADB 掉线」的最主要原因，这里尽力从系统侧降低被杀概率。
+     */
+    fun keepAlive(context: Context, extra: List<String> = emptyList()): Boolean {
+        if (!hasPermission()) return false
+        val candidates = (listOf(
+            context.packageName,
+            "moe.shizuku.privileged.api",
+            "moe.shizuku.manager",
+            "com.axeron.manager",
+        ) + extra).distinct()
+        val installed = candidates.filter { pkg ->
+            runCatching { context.packageManager.getPackageInfo(pkg, 0); true }.getOrDefault(false)
+        }
+        val sb = StringBuilder()
+        for (p in installed) {
+            sb.append("cmd appops set $p RUN_IN_BACKGROUND allow ; ")
+            sb.append("cmd appops set $p RUN_ANY_IN_BACKGROUND allow ; ")
+            sb.append("dumpsys deviceidle whitelist +$p ; ")
+            sb.append("am set-standby-bucket $p active ; ")
+        }
+        val out = shell(sb.toString())
+        DiagnosticLog.append(context, "KEEP", "后台保活: ${installed.joinToString(",")} -> ${out.trim().take(80).replace('\n', ' ')}")
+        return installed.isNotEmpty()
     }
 
     fun installedPackages(context: Context): List<String> =
