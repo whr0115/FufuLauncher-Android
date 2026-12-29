@@ -27,6 +27,10 @@
 - 客户端：`services/UpdateChecker.kt` 请求清单（带 `?t=` 绕过 Pages 的 10 分钟缓存）→ `versionCode` 大于本机则提示启动器新版本；已安装原神版本（`versionName` 的 x.y.z）小于 `genshin.version` 则提示游戏新版本。启动后自动检查（24 小时一次、同版本只弹一次、失败静默），设置页可手动「检查更新」。
 - 维护：发布新版本时更新根目录 `app-update.json`（versionCode / versionName / notes）。`.github/workflows/app-update.yml` 每天 09:20（北京时间）及 Release 发布后自动执行 `.github/scripts/update_manifest.py`：从 `app/build.gradle.kts` 读版本号、从最新 Release 取说明、从 HoYoPlay 公开接口取 `hk4e_cn` 当前版本号，有变化才提交。无需任何服务器或后端配置。
 
+## 设置页免责声明
+
+设置页最底部以较大字号固定显示「免责声明与使用须知」：本应用为第三方非官方工具、与米哈游无隶属关系；不引导添加个人账户 / 输入密码 / 解包游戏客户端；Root、Bootloader 解锁、模块、无障碍、Shizuku 等能力均为用户自愿开启并自行承担风险；数据仅存本机。
+
 ## 界面与屏幕方向
 
 - 固定横屏（`sensorLandscape`），对应原版 1360×768 宽屏窗口布局。
@@ -37,7 +41,7 @@
 
 - 「教程」页内置《原神手机端 120 帧解锁教程（Root 方案）》，进入时自动读取本机：屏幕当前 / 最高刷新率（是否 ≥120Hz）、SoC 与内存、分辨率、架构、Android / MIUI 版本、Root 状态（su / Magisk / KernelSU / APatch）、Bootloader 锁定状态、LSPosed / 沃沃头 / 原神安装情况，并给出「能不能开 120 帧」的结论。
 - 解锁 Bootloader 的步骤按当前品牌动态显示（小米 / Redmi 的 Mi Unlock 与 168 小时等待、一加 / Pixel 的 `fastboot flashing unlock`、荣耀 / 华为与 vivo 官方不支持等）。
-- 模块下载区列出 Magisk、LSPosed、沃沃头 vovotool（原神专用，推荐）、UnityFPSUnlocker、iUnlocker GLTool 的 GitHub 地址与镜像下载；国内镜像区提供 gh-proxy 系列线路，可在应用内实测延迟后自动选最快的一条。
+- 模块下载区列出 Magisk、LSPosed、沃沃头 vovotool（原神专用，推荐）、UnityFPSUnlocker、iUnlocker GLTool 的 GitHub 地址与镜像下载；国内镜像区首选自建反代 `gh.111240.xyz`，并列出 gh-proxy 系列公共线路，可在应用内实测延迟后自动选最快的一条。
 
 ## Shizuku / Axeron / 无线 ADB 授权（计时必需）
 

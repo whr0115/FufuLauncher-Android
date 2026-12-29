@@ -48,7 +48,8 @@ import java.util.concurrent.TimeUnit
 private data class MirrorItem(val name: String, val prefix: String, val note: String)
 
 private val MIRRORS = listOf(
-    MirrorItem("EdgeOne 加速", "https://edgeone.gh-proxy.org/", "首选"),
+    MirrorItem("芙芙自建反代", "https://gh.111240.xyz/", "自建 · 首选"),
+    MirrorItem("EdgeOne 加速", "https://edgeone.gh-proxy.org/", "备选"),
     MirrorItem("GH Proxy", "https://gh-proxy.org/", "备选"),
     MirrorItem("GH Proxy.com", "https://gh-proxy.com/", "备选"),
     MirrorItem("GHProxy.net", "https://ghproxy.net/", "备选"),
@@ -503,7 +504,7 @@ private fun MirrorsCard(
                     )
                 }
             }
-            Text("第三方加速线路无法保证文件未被修改，在意完整性请使用 GitHub 官方直连。经验上 EdgeOne（edgeone.gh-proxy.org）与 gh-proxy.org 多数网络下最稳，ghfast.top 时好时坏。",
+            Text("第三方加速线路无法保证文件未被修改，在意完整性请使用 GitHub 官方直连。排在最前的 gh.111240.xyz 是本站自建反代，其余为公共线路：EdgeOne（edgeone.gh-proxy.org）与 gh-proxy.org 多数网络下较稳，ghfast.top 时好时坏。",
                 fontSize = 11.sp, color = FufuColors.OnSurfaceSub)
         }
     }
