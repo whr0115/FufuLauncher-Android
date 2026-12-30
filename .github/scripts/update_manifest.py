@@ -58,6 +58,20 @@ def genshin_version():
     return None
 
 
+def latest_release_apk():
+    """取最新 Release 的 APK 直链与大小（MB），供客户端镜像下载使用。"""
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    h = {"Accept": "application/vnd.github+json", "User-Agent": "fufu-manifest-bot"}
+    if token:
+        h["Authorization"] = "Bearer " + token
+    d = get_json("https://api.github.com/repos/%s/releases/latest" % REPO, h)
+    for a in d.get("assets") or []:
+        name = a.get("name") or ""
+        if name.endswith(".apk"):
+            return a.get("browser_download_url"), round((a.get("size") or 0) / 1024 / 1024, 1)
+    return None, None
+
+
 def main():
     prev = {}
     if os.path.exists(MANIFEST):
@@ -79,6 +93,14 @@ def main():
             launcher["notes"] = notes
     except Exception as e:  # noqa: BLE001
         print("Release 说明读取失败，保留原值:", e)
+    try:
+        apk_url, apk_size = latest_release_apk()
+        if apk_url:
+            launcher["apkUrl"] = apk_url
+        if apk_size:
+            launcher["apkSizeMb"] = apk_size
+    except Exception as e:  # noqa: BLE001
+        print("Release APK 直链读取失败，保留原值:", e)
 
     genshin = cur.setdefault("genshin", {"version": "", "url": HOME})
     genshin["url"] = genshin.get("url") or HOME

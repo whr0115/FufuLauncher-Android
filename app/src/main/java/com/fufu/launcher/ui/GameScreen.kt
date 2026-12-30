@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -73,7 +74,7 @@ fun GameScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = Modifier.fillMaxSize().statusBarsPadding().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
@@ -174,8 +175,16 @@ fun GameScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
                     Spacer(Modifier.height(4.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = {
-                            status = ShizukuBridge.launchGame(pkg)
-                                .fold({ "已发送启动指令：${GamePackages.labelOf(pkg)}" }, { "启动失败：${it.message}" })
+                            // 手机竖屏：先切横屏主机模式，进入横屏后由 PhoneLandscapeHost 自动拉起游戏；
+                            // 平板横屏：保持原来的直接启动。
+                            if (context.resources.configuration.smallestScreenWidthDp < FUFU_TABLET_SHORT_SIDE &&
+                                context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT
+                            ) {
+                                enterPhoneLandscapeHost(context, prefs)
+                            } else {
+                                status = ShizukuBridge.launchGame(pkg)
+                                    .fold({ "已发送启动指令：${GamePackages.labelOf(pkg)}" }, { "启动失败：${it.message}" })
+                            }
                         }, Modifier.weight(1f)) { Text("启动游戏") }
                         Button(onClick = {
                             status = if (ShizukuBridge.keepAlive(context, listOf(pkg))) {

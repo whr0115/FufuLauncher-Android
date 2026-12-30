@@ -86,13 +86,20 @@ fun FufuCard(
     alpha: Float = 1f,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    // 手机竖屏：换成参考三月七小助手的大圆角浅色玻璃卡片（22dp 圆角 + 淡紫描边），
+    // 平板横屏保持原来的 14dp 卡片不动。
+    val phonePortrait = LocalIsPhonePortrait()
     Card(
         modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(if (phonePortrait) 22.dp else 14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = FufuColors.SurfaceLight.copy(alpha = alpha)
+            containerColor = if (phonePortrait) FufuGlass.CardWhite.copy(alpha = alpha)
+            else FufuColors.SurfaceLight.copy(alpha = alpha)
         ),
-        border = BorderStroke(1.dp, Color(0x33000000)),
+        border = BorderStroke(
+            1.dp,
+            if (phonePortrait) FufuGlass.CardBorder else Color(0x33000000)
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         content = content
     )
@@ -119,7 +126,8 @@ fun FufuBackdrop(modifier: Modifier = Modifier) {
 
 const val FUFU_TABLET_SHORT_SIDE = 600f
 const val FUFU_PHONE_SCALE_LAND = 0.62f
-const val FUFU_PHONE_SCALE_PORT = 0.68f
+/** 手机竖屏：新版式按正常手机尺寸（1.0）排版，不再整体缩小。 */
+const val FUFU_PHONE_SCALE_PORT = 1.0f
 const val FUFU_TABLET_SCALE_MIN = 1.0f
 const val FUFU_TABLET_SCALE_MAX = 1.3f
 
@@ -151,6 +159,14 @@ fun FufuAdaptiveRoot(content: @Composable () -> Unit) {
     ) {
         content()
     }
+}
+
+/** 手机竖屏（smallestWidth < 600dp 且竖屏）时，让通用卡片自动换成手机版大圆角浅色卡片。 */
+@Composable
+fun LocalIsPhonePortrait(): Boolean {
+    val config = LocalContext.current.resources.configuration
+    return config.smallestScreenWidthDp < FUFU_TABLET_SHORT_SIDE &&
+        config.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT
 }
 
 /** 取当前 Activity，用于退出等场景。 */

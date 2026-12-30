@@ -51,4 +51,12 @@ class Preferences(context: Context) {
     var agreed: Boolean
         get() = sp.getBoolean("agreed", false)
         set(value) = sp.edit().putBoolean("agreed", value).apply()
+
+    /**
+     * 手机端「横屏主机状态」：手机默认竖屏，用户点了「启动游戏」后置为 true 并切横屏，
+     * 在原神里横着玩；从游戏返回后点「返回竖屏」清除，回到竖屏版式。
+     */
+    var phoneLandscapeHost: Boolean
+        get() = sp.getBoolean("phone_landscape_host", false)
+        set(value) = sp.edit().putBoolean("phone_landscape_host", value).apply()
 }

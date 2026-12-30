@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -98,7 +99,7 @@ fun SettingsScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
     }
 
     if (showNotices) {
-        LazyColumn(Modifier.fillMaxSize().padding(16.dp)) {
+        LazyColumn(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
             item {
                 Button(onClick = { showNotices = false }) { Text("返回设置") }
                 Spacer(Modifier.height(12.dp))
@@ -109,7 +110,7 @@ fun SettingsScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
     }
 
     LazyColumn(
-        Modifier.fillMaxSize().padding(16.dp),
+        Modifier.fillMaxSize().statusBarsPadding().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { Text("设置", style = MaterialTheme.typography.headlineMedium) }
@@ -251,14 +252,10 @@ fun SettingsScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
     }
 
     updateDialog?.let { r ->
-        UpdateDialog(
+        UpdateFlow(
             launcher = r.launcher,
             genshin = r.genshin,
-            onDismiss = { updateDialog = null },
-            onDownload = {
-                updateDialog = null
-                openWebUrl(context, r.launcher?.url ?: r.genshin?.url ?: UpdateChecker.DOWNLOAD_PAGE)
-            }
+            onDismiss = { updateDialog = null }
         )
     }
 }

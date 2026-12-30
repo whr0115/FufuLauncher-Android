@@ -15,7 +15,10 @@ data class LauncherUpdate(
     val versionCode: Int,
     val versionName: String,
     val url: String,
-    val notes: List<String>
+    val notes: List<String>,
+    /** GitHub Release 的 APK 直链，供镜像站拼接后应用内下载。 */
+    val apkUrl: String = "",
+    val apkSizeMb: Double = 37.0
 )
 
 /** 《原神》有新版本（latest 大于已安装版本才返回）。 */
@@ -91,11 +94,20 @@ object UpdateChecker {
             val code = j.optInt("versionCode", 0)
             if (code > curCode) {
                 val arr = j.optJSONArray("notes")
+                val verName = j.optString("versionName", "").ifBlank { "v$code" }
+                val apkUrl = j.optString("apkUrl", "").ifBlank {
+                    // 清单未写直链时按本仓库的 Release 命名规则推导
+                    val tag = "v$verName"
+                    val shortName = verName.removeSuffix("-android")
+                    "https://github.com/whr0115/FufuLauncher-Android/releases/download/$tag/FufuLauncher-Android-v$shortName.apk"
+                }
                 LauncherUpdate(
                     versionCode = code,
-                    versionName = j.optString("versionName", "").ifBlank { "v$code" },
+                    versionName = verName,
                     url = j.optString("url", "").ifBlank { DOWNLOAD_PAGE },
-                    notes = if (arr == null) emptyList() else (0 until arr.length()).map { arr.optString(it) }
+                    notes = if (arr == null) emptyList() else (0 until arr.length()).map { arr.optString(it) },
+                    apkUrl = apkUrl,
+                    apkSizeMb = j.optDouble("apkSizeMb", 37.0)
                 )
             } else null
         }

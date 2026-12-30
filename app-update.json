@@ -1,19 +1,19 @@
 {
   "launcher": {
-    "versionCode": 15,
-    "versionName": "0.1.14-android",
+    "versionCode": 16,
+    "versionName": "0.1.15-android",
     "url": "https://fufu.111240.xyz/#download",
+    "apkUrl": "https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.15-android/FufuLauncher-Android-v0.1.15.apk",
+    "apkSizeMb": 37.0,
     "notes": [
-      "社区签到返回 `-10001: invalid request`：改用米游社 App 端 DS2 签名（`salt=t0qEgfub…`，签名含 body 与 query），补齐 `X-Requested-With` 等请求头。",
-      "游戏签到返回 `-400005: 参数错误`：`event/luna/home`、`info`、`sign` 补齐 `act_id=e202311201442471`、`lang=zh-cn`、`region`、真实 `uid` 与 `x-rpc-signgame: hk4e` 请求头。",
-      "先读取账号角色再执行签到；`-5003` 视为「今日已签到」；便笺获取失败时给出提示。",
-      "版本号：versionCode 15，versionName 0.1.14-android",
-      "签名 SHA-256：AA:A1:2F:…:0A:11:18（与旧版一致）"
+      "手机端改为竖屏版式，参考三月七小助手：浅粉紫背景、大圆角卡片、底部液态玻璃导航栏",
+      "平板端保持横屏；手机点启动游戏后自动切横屏并拉起原神",
+      "启动自动检测更新，确认后列出 9 条 GitHub 镜像（含自建 gh.111240.xyz）供应用内下载并直接安装"
     ]
   },
   "genshin": {
     "version": "7.3.0",
     "url": "https://fufu.111240.xyz/#download"
   },
-  "updatedAt": "2026-12-30T20:31:46+08:00"
+  "updatedAt": "2026-12-30T21:30:00+08:00"
 }
