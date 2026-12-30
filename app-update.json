@@ -1,19 +1,18 @@
 {
   "launcher": {
-    "versionCode": 12,
-    "versionName": "0.1.11-android",
+    "versionCode": 13,
+    "versionName": "0.1.12-android",
     "url": "https://fufu.111240.xyz/#download",
     "notes": [
-      "修复：「导入记录」现在支持 UIGF v4（含星历导出的 hk4e 结构）JSON，导入时逐步显示「正在读取文件 → 正在解析：已读取 N 条 → 正在合并去重 → 导入完成：读取 X 条，新增 Y 条，当前共 Z 条」",
-      "祈愿记录按记录 id 去重，十连里同一种三星在同一秒出现多次不会再被误合并；旧数据自动兼容",
-      "打开《原神》后 ADB / Shizuku 掉线的问题：新增 Binder 断开/恢复监听与日志，顶部状态实时刷新为「ADB 已断开」",
-      "新增后台保活：启动游戏前自动把本应用、Shizuku 与游戏加入系统后台白名单；设置页和游戏页也可手动执行",
-      "设置页补充防掉线说明与「系统应用设置」直达按钮；祈愿静默抓取会记录掉线时的暂停日志"
+      "修复「账号 → 网页登录」白屏：官方登录页是透明背景的混合页，登录成功后靠 postMessage 回调宿主；现在注入桥接脚本接住 login-platform:login-success / window.close，登录完成即自动保存 Cookie 并关闭",
+      "修复 Cookie 接不住：改为遍历 mihoyo / miyoushe 多域名读取，兼容新版 cookie_token_v2 / account_id_v2 / ltoken_v2 / ltuid_v2，并自动补回旧名 cookie_token / account_id 给签到与便笺接口使用",
+      "登录页新增顶部操作栏（返回 / 我已登录，读取 Cookie）、加载进度、失败与超时提示、第三方域名跳转拦截，不再卡死在白屏",
+      "账号页新增 Cookie 状态显示与「清空」按钮，方便重新登录"
     ]
   },
   "genshin": {
     "version": "7.3.0",
     "url": "https://fufu.111240.xyz/#download"
   },
-  "updatedAt": "2026-12-30T01:11:56+08:00"
+  "updatedAt": "2026-12-30T19:10:00+08:00"
 }

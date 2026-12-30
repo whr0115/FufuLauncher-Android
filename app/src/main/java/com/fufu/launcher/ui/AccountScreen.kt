@@ -50,7 +50,7 @@ fun AccountScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
                 prefs.cookies = c
                 cookieInput = c
                 showLogin = false
-                status = "已获取登录 Cookie，点击「刷新账号数据」"
+                status = "已获取登录 Cookie（cookie_token / account_id 已保存），点击「刷新账号数据」"
             },
             onClose = { showLogin = false }
         )
@@ -75,6 +75,21 @@ fun AccountScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
                             prefs.cookies = cookieInput
                             status = "Cookie 已保存"
                         }, Modifier.weight(1f)) { Text("保存") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val hasCookie = cookieInput.isNotBlank() && cookieInput.contains("cookie_token")
+                        Text(
+                            if (hasCookie) "● 已保存 Cookie" else "○ 尚未登录",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (hasCookie) FufuColors.StatusOk else FufuColors.OnSurfaceSub
+                        )
+                        if (cookieInput.isNotBlank()) {
+                            Button(onClick = {
+                                cookieInput = ""
+                                prefs.cookies = ""
+                                status = "已清空 Cookie"
+                            }) { Text("清空") }
+                        }
                     }
                     if (status.isNotBlank()) Text(status, style = MaterialTheme.typography.bodySmall)
                 }
