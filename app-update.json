@@ -4,14 +4,16 @@
     "versionName": "0.1.14-android",
     "url": "https://fufu.111240.xyz/#download",
     "notes": [
-      "修复社区签到 -10001 invalid request：改用米游社 App 端 DS2 签名与对应 salt，补齐请求头",
-      "修复游戏签到 -400005 参数错误：luna 接口补齐 act_id、lang、region、真实 uid 与 x-rpc-signgame 头",
-      "先获取账号角色再签到，便笺失败时给出提示，-5003 视为今日已签到"
+      "社区签到返回 `-10001: invalid request`：改用米游社 App 端 DS2 签名（`salt=t0qEgfub…`，签名含 body 与 query），补齐 `X-Requested-With` 等请求头。",
+      "游戏签到返回 `-400005: 参数错误`：`event/luna/home`、`info`、`sign` 补齐 `act_id=e202311201442471`、`lang=zh-cn`、`region`、真实 `uid` 与 `x-rpc-signgame: hk4e` 请求头。",
+      "先读取账号角色再执行签到；`-5003` 视为「今日已签到」；便笺获取失败时给出提示。",
+      "版本号：versionCode 15，versionName 0.1.14-android",
+      "签名 SHA-256：AA:A1:2F:…:0A:11:18（与旧版一致）"
     ]
   },
   "genshin": {
     "version": "7.3.0",
     "url": "https://fufu.111240.xyz/#download"
   },
-  "updatedAt": "2026-12-30T20:30:00+08:00"
+  "updatedAt": "2026-12-30T20:31:46+08:00"
 }
