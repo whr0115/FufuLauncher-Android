@@ -102,17 +102,22 @@ fun AccountScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
                     Button(onClick = {
                         status = "请求中…"
                         kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
-                            val r1 = api.communityCheckin(cookieInput)
-                            val r2 = api.gameCheckin(cookieInput)
                             val rr = api.fetchRoles(cookieInput)
-                            val first = rr.getOrNull()?.firstOrNull()
+                            val all = rr.getOrDefault(emptyList())
+                            val first = all.firstOrNull { it.gameBiz.contains("hk4e_cn") } ?: all.firstOrNull()
+                            val r1 = api.communityCheckin(cookieInput)
+                            val r2 = if (first != null)
+                                api.gameCheckin(cookieInput, first.uid, first.region)
+                            else api.gameCheckin(cookieInput)
                             val dn = if (first != null) api.dailyNote(cookieInput, first.uid, first.region).getOrNull() else null
+                            val dnMsg = if (first != null && dn == null) "便笺：获取失败" else null
                             withContext(Dispatchers.Main) {
-                                roles = rr.getOrDefault(emptyList())
+                                roles = all
                                 note = dn
-                                status = listOf(
+                                status = listOfNotNull(
                                     r1.fold({ it }, { "社区签到：${it.message}" }),
-                                    r2.fold({ it }, { "游戏签到：${it.message}" })
+                                    r2.fold({ it }, { "游戏签到：${it.message}" }),
+                                    dnMsg
                                 ).joinToString("；")
                             }
                         }

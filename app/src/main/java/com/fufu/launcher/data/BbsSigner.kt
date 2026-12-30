@@ -22,10 +22,24 @@ object BbsSigner {
 
     private val chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
+    /** 旧式签名 DS1：t,r,md5(t&r&query&body&salt)，用于 luna 游戏签到 / 便笺等接口。 */
     fun ds(query: String = "", body: String = "", salt: String = SALT_CN_X4): String {
         val t = System.currentTimeMillis() / 1000
         val r = buildString { repeat(6) { append(chars[Random.nextInt(chars.length)]) } }
         val md5 = md5("$t&$r&$query&$body&$salt")
+        return "$t,$r,$md5"
+    }
+
+    /**
+     * 新版签名 DS2：t,r,md5(salt&t&r&b=body&q=query)。
+     * 米游社社区接口（bbs-api.miyoushe.com/apihub/...）必用，salt 用 SALT_CN_X6，
+     * 否则服务端直接返回 -10001 invalid request。
+     * body 必须与实际发送的字符串完全一致；query 必须按 key 升序拼接。
+     */
+    fun ds2(query: String = "", body: String = "", salt: String = SALT_CN_X6): String {
+        val t = System.currentTimeMillis() / 1000
+        val r = buildString { repeat(6) { append(chars[Random.nextInt(chars.length)]) } }
+        val md5 = md5("salt=$salt&t=$t&r=$r&b=$body&q=$query")
         return "$t,$r,$md5"
     }
 
@@ -37,7 +51,10 @@ object BbsSigner {
     fun sortedQuery(url: String): String {
         val q = url.substringAfter('?', "").substringBefore('#')
         if (q.isBlank()) return ""
-        return q.split('&').sorted().joinToString("&")
+        return q.split('&')
+            .filter { it.isNotBlank() }
+            .sortedBy { it.substringBefore('=') }
+            .joinToString("&")
     }
 
     fun build(
@@ -48,10 +65,12 @@ object BbsSigner {
         userAgent: String = UA_BBS,
         referer: String = "https://webstatic.mihoyo.com/",
         extraHeaders: Map<String, String> = emptyMap(),
+        useDs2: Boolean = false,
     ): Request {
         val query = sortedQuery(url)
+        val dsValue = if (useDs2) ds2(query, body, salt) else ds(query, body, salt)
         val builder = Request.Builder().url(url)
-            .header("DS", ds(query, body, salt))
+            .header("DS", dsValue)
             .header("User-Agent", userAgent)
             .header("Referer", referer)
             .header("x-rpc-app_version", "2.93.1")

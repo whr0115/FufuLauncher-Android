@@ -44,6 +44,8 @@ object ApiEndpoints {
     const val MihoyoBbsCheckinRewardsUrl = "$MihoyoBbsWebApi/event/luna/home"
     const val MihoyoBbsIsSignUrl = "$MihoyoBbsWebApi/event/luna/info"
     const val MihoyoBbsSignUrl = "$MihoyoBbsWebApi/event/luna/sign"
+    /** 原神国服每日签到活动 id（luna 系列接口必填）。 */
+    const val GenshinActId = "e202311201442471"
     const val BbsSignUrl = "https://bbs-api.miyoushe.com/apihub/app/api/signIn"
     const val BbsSignStatusUrl = "https://bbs-api.miyoushe.com/apihub/api/querySignInStatus?gids=2"
     const val OverseaSignHomePath = "/event/sol/home"
