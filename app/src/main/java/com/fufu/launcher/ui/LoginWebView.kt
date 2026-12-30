@@ -246,6 +246,27 @@ fun LoginWebView(onCookies: (String) -> Unit, onClose: () -> Unit) {
                                 hint = "请在下方完成登录，成功后会自动保存"
                                 // 注入桥接脚本：接住官方 postMessage 回调 + 把 window.close 转成原生关闭
                                 view?.evaluateJavascript(BRIDGE_JS, null)
+                                // 官方页面是 SPA：根路径 #/ 是空路由（什么都不渲染，看着像白屏），
+                                // 这里检测到没渲染出表单时自动切到 #/login 路由。
+                                view?.evaluateJavascript(
+                                    """
+                                    (function(){
+                                      if (window.__fufuRouteChecked) return;
+                                      window.__fufuRouteChecked = true;
+                                      setTimeout(function(){
+                                        try {
+                                          var app = document.getElementById('app');
+                                          var txt = (document.body && document.body.innerText || '').trim();
+                                          if (!txt || (app && app.innerHTML.indexOf('login') < 0 && txt.length < 10)) {
+                                            if (location.hash.indexOf('/login') < 0) {
+                                              location.hash = '#/login';
+                                            }
+                                          }
+                                        } catch (e) {}
+                                      }, 2500);
+                                    })();
+                                    """.trimIndent(), null
+                                )
                                 tryFinish()
                             }
 
@@ -272,7 +293,7 @@ fun LoginWebView(onCookies: (String) -> Unit, onClose: () -> Unit) {
                                 "&message_origin=" + Uri.encode("https://user.mihoyo.com") +
                                 "&succ_back_type=" + Uri.encode("message:login-platform:login-success") +
                                 "&fail_back_type=" + Uri.encode("message:login-platform:login-fail") +
-                                "&ux_mode=popup"
+                                "&ux_mode=popup#/login/password"
                         )
                     }
                 },
