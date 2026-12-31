@@ -3,7 +3,6 @@ package com.fufu.launcher
 import android.Manifest
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
-import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -19,7 +18,6 @@ import com.fufu.launcher.services.ShizukuBridge
 import com.fufu.launcher.ui.FufuAdaptiveRoot
 import com.fufu.launcher.ui.FufuTheme
 import com.fufu.launcher.ui.MainScreen
-import com.fufu.launcher.ui.PhoneMainScreen
 import com.fufu.launcher.ui.RootModuleHost
 import com.fufu.launcher.ui.UpdateHost
 import rikka.shizuku.Shizuku
@@ -31,9 +29,9 @@ class MainActivity : ComponentActivity() {
         // UI observes ShizukuBridge.hasPermission() on resume
     }
 
-    /** 方向完全跟随设备物理方向：手机/平板横着拿就横屏，竖着拿就竖屏。 */
+    /** 全横屏：手机与平板一律横屏显示，不再提供竖屏布局。 */
     private fun applyOrientation() {
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,12 +61,7 @@ class MainActivity : ComponentActivity() {
                     // 启动自检：更新检查 + 首次启动 Root 120 帧模块引导
                     UpdateHost(prefs)
                     RootModuleHost(prefs)
-                    val portrait = resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
-                    if (portrait) {
-                        PhoneMainScreen(prefs = prefs, onRequestShizuku = ::requestShizuku)
-                    } else {
-                        MainScreen(prefs = prefs, onRequestShizuku = ::requestShizuku)
-                    }
+                    MainScreen(prefs = prefs, onRequestShizuku = ::requestShizuku)
                 }
             }
         }

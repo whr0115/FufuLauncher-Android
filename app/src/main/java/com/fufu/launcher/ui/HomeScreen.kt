@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import com.fufu.launcher.R
 import com.fufu.launcher.data.FeedItem
 import com.fufu.launcher.data.GamePackages
+import com.fufu.launcher.data.RedeemCodeEntry
 import com.fufu.launcher.data.Preferences
 import com.fufu.launcher.services.FeedService
 import com.fufu.launcher.services.ShizukuBridge
@@ -82,30 +83,33 @@ fun HomeScreen(prefs: Preferences) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val feed = remember { FeedService() }
     var items by remember { mutableStateOf<List<FeedItem>>(emptyList()) }
-    var codes by remember { mutableStateOf<List<String>>(emptyList()) }
+    var codes by remember { mutableStateOf<List<RedeemCodeEntry>>(emptyList()) }
     var status by remember { mutableStateOf("正在获取官方资讯…") }
 
     LaunchedEffect(prefs.useOversea) {
         withContext(Dispatchers.IO) {
             val a = feed.fetchGameContent(prefs.useOversea)
             val b = feed.fetchAnnouncements(prefs.useOversea)
-            val c = feed.fetchRedeemCodes(prefs.useOversea)
+            val c = feed.fetchRedeemCodeEntries(prefs.useOversea)
             items = a.getOrDefault(emptyList()) + b.getOrDefault(emptyList())
             codes = c.getOrDefault(emptyList())
             val errors = listOfNotNull(a.exceptionOrNull(), b.exceptionOrNull(), c.exceptionOrNull())
+            val listCount = items.count { !it.isBanner }
             status = when {
                 items.isEmpty() && errors.size == 3 ->
                     "无法连接官方接口，请检查网络（${errors.first().javaClass.simpleName}）"
                 items.isEmpty() && errors.isNotEmpty() ->
                     "官方内容获取失败（${errors.first().javaClass.simpleName}）"
                 items.isEmpty() -> "官方内容暂时为空"
-                errors.isNotEmpty() -> "共 ${items.size} 条官方内容 · 部分接口未响应"
-                else -> "共 ${items.size} 条官方内容 · 已联网"
+                errors.isNotEmpty() -> "共 $listCount 条官方资讯 · 部分接口未响应"
+                else -> "共 $listCount 条官方资讯 · 已联网"
             }
         }
     }
 
-    val banners = items.filter { it.banner.startsWith("http") }.take(6)
+    // 轮播 banner 只用于顶部轮播，不再混进资讯列表产生一堆空白「官方活动」卡片
+    val banners = items.filter { it.isBanner && it.banner.startsWith("http") }.take(6)
+    val listItems = items.filter { !it.isBanner }
     var bannerIdx by remember { mutableIntStateOf(0) }
     LaunchedEffect(banners.size) {
         if (banners.size > 1) {
@@ -124,9 +128,9 @@ fun HomeScreen(prefs: Preferences) {
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             HomeBanner(banners, bannerIdx, { bannerIdx = it }, context)
-            HomeQuickCard(prefs)
+            HomeQuickCard(prefs, status)
             HomeCodesCard(codes)
-            items.forEach { item -> HomeItemCard(item) }
+            listItems.forEach { item -> HomeItemCard(item) }
             Spacer(Modifier.height(8.dp))
         }
         return
@@ -139,7 +143,7 @@ fun HomeScreen(prefs: Preferences) {
         // 左栏：轮播 Banner + 快捷启动
         Column(Modifier.weight(1.12f).fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             HomeBanner(banners, bannerIdx, { bannerIdx = it }, context)
-            HomeQuickCard(prefs)
+            HomeQuickCard(prefs, status)
         }
 
         // 右栏：兑换码 + 官方公告列表
@@ -149,7 +153,7 @@ fun HomeScreen(prefs: Preferences) {
                 modifier = Modifier.fillMaxSize().weight(1f),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(items) { item -> HomeItemCard(item) }
+                items(listItems) { item -> HomeItemCard(item) }
             }
         }
     }
@@ -203,7 +207,9 @@ private fun HomeBanner(
             Text("官方资讯 · 轮播", fontSize = 11.sp, color = FufuColors.Accent,
                 fontWeight = FontWeight.Bold)
             Text(
-                current?.title ?: banners.firstOrNull()?.title ?: "芙芙启动器 Android 版",
+                current?.title?.takeIf { it.isNotBlank() }
+                    ?: banners.firstOrNull()?.title?.takeIf { it.isNotBlank() }
+                    ?: "官方资讯 · 轮播",
                 color = Color.White, fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.titleLarge, maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -232,7 +238,7 @@ private fun HomeBanner(
 }
 
 @Composable
-private fun HomeQuickCard(prefs: Preferences) {
+private fun HomeQuickCard(prefs: Preferences, status: String = "") {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     FufuCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -249,6 +255,9 @@ private fun HomeQuickCard(prefs: Preferences) {
             }
             Text("目标游戏：${GamePackages.labelOf(prefs.selectedGamePackage)}（${prefs.selectedGamePackage}）",
                 fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (status.isNotBlank()) {
+                Text(status, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(
                     onClick = { ShizukuBridge.launchGame(prefs.selectedGamePackage) },
@@ -274,15 +283,28 @@ private fun HomeQuickCard(prefs: Preferences) {
 }
 
 @Composable
-private fun HomeCodesCard(codes: List<String>) {
-    if (codes.isNotEmpty()) {
-        FufuCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(14.dp)) {
-                Text("当前兑换码", style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold, color = FufuColors.Accent)
-                Spacer(Modifier.height(6.dp))
-                Text(codes.take(6).joinToString("   "), fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurface)
+private fun HomeCodesCard(codes: List<RedeemCodeEntry>) {
+    FufuCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp)) {
+            Text("当前兑换码（仅显示未过期）", style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold, color = FufuColors.Accent)
+            Spacer(Modifier.height(6.dp))
+            if (codes.isEmpty()) {
+                Text("暂无有效兑换码", fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                codes.take(6).forEach { entry ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(entry.code, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f))
+                        if (entry.valid.isNotBlank()) {
+                            Text("有效至 ${entry.valid}", fontSize = 10.sp,
+                                color = FufuColors.OnSurfaceSub)
+                        }
+                    }
+                    Spacer(Modifier.height(3.dp))
+                }
             }
         }
     }

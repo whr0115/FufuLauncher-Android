@@ -19,8 +19,8 @@ android {
         applicationId = "com.fufu.launcher"
         minSdk = 26
         targetSdk = 35
-        versionCode = 17
-        versionName = "0.1.16-android"
+        versionCode = 18
+        versionName = "0.1.17-android"
     }
 
     signingConfigs {
@@ -57,6 +57,15 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+    packaging {
+        resources {
+            excludes += "/META-INF/versions/9/OSGI-INF/MANIFEST.MF"
+        }
+    }
+    lint {
+        // Kotlin 2.2 + AGP 8.7.3 下 lifecycle lint detector 与 KaCallableMemberCall 不兼容
+        disable += "NullSafeMutableLiveData"
     }
 }
 
@@ -97,7 +106,7 @@ afterEvaluate {
 }
 
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation(platform("androidx.compose:compose-bom:2025.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
@@ -115,4 +124,6 @@ dependencies {
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("io.github.kyant0:backdrop:1.0.2")
+    implementation("io.github.kyant0:capsule:2.1.2")
 }

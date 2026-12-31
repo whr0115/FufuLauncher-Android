@@ -12,6 +12,9 @@ package com.fufu.launcher.services
 
 import com.fufu.launcher.data.ApiEndpoints
 import com.fufu.launcher.data.FeedItem
+import com.fufu.launcher.data.RedeemCodeEntry
+import java.time.LocalDate
+import java.time.format.DateTimeParseException
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
@@ -45,11 +48,12 @@ class FeedService(private val client: OkHttpClient = OkHttpClient.Builder()
             val link = img?.optString("link", "") ?: o.optString("url", o.optString("link", ""))
             if (url.isBlank()) continue
             out.add(FeedItem(
-                title = o.optString("title", "官方活动"),
+                title = o.optString("title", ""),
                 subtitle = o.optString("subtitle", ""),
                 content = "",
                 url = link,
-                banner = url
+                banner = url,
+                isBanner = true
             ))
         }
 
@@ -141,31 +145,49 @@ class FeedService(private val client: OkHttpClient = OkHttpClient.Builder()
         out
     }
 
-    fun fetchRedeemCodes(oversea: Boolean = false): Result<List<String>> = runCatching {
+    /** 过滤掉已过期的兑换码；codes.json 的 valid 为 yyyy-MM-dd 截止日期。 */
+    fun fetchRedeemCodes(oversea: Boolean = false): Result<List<String>> =
+        fetchRedeemCodeEntries(oversea).map { list -> list.map { it.code } }
+
+    fun fetchRedeemCodeEntries(oversea: Boolean = false): Result<List<RedeemCodeEntry>> = runCatching {
         val url = if (oversea) ApiEndpoints.RedeemCodesOsUrl else ApiEndpoints.RedeemCodesUrl
         val req = Request.Builder().url(url).build()
         val res = client.newCall(req).execute()
         if (!res.isSuccessful) throw IllegalStateException("HTTP ${res.code}")
         val body = res.body?.string().orEmpty()
-        val out = mutableListOf<String>()
+        val today = runCatching { LocalDate.now().toString() }.getOrDefault("")
+        val out = mutableListOf<RedeemCodeEntry>()
+        fun isExpired(valid: String): Boolean {
+            val v = valid.trim()
+            if (v.isBlank() || v.equals("true", true)) return false
+            if (v.equals("false", true)) return true
+            // 兼容 yyyy-MM-dd 与带时间的日期字符串
+            val date = v.take(10)
+            return if (today.isNotBlank() && date.matches(Regex("""\d{4}-\d{2}-\d{2}"""))) {
+                date < today
+            } else false
+        }
         if (body.trimStart().startsWith("[")) {
             val arr = JSONArray(body)
             for (i in 0 until arr.length()) {
                 val el = arr.opt(i)
                 when (el) {
                     is JSONObject -> {
+                        val valid = el.optString("valid", "")
+                        if (isExpired(valid)) continue
+                        val title = el.optString("title", "")
                         // 真实结构：每项的 codes 是字符串数组
                         val codesArr = el.optJSONArray("codes")
                         if (codesArr != null) {
                             for (j in 0 until codesArr.length()) {
                                 val c = codesArr.optString(j)
-                                if (c.isNotBlank()) out.add(c)
+                                if (c.isNotBlank()) out.add(RedeemCodeEntry(c, title, valid))
                             }
                         }
                         val single = el.optString("code", el.optString("redeem_code", ""))
-                        if (single.isNotBlank()) out.add(single)
+                        if (single.isNotBlank()) out.add(RedeemCodeEntry(single, title, valid))
                     }
-                    is String -> if (el.isNotBlank()) out.add(el)
+                    is String -> if (el.isNotBlank()) out.add(RedeemCodeEntry(el))
                 }
             }
         } else {
@@ -173,9 +195,9 @@ class FeedService(private val client: OkHttpClient = OkHttpClient.Builder()
             val arr = obj.optJSONArray("codes") ?: obj.optJSONArray("data") ?: JSONArray()
             for (i in 0 until arr.length()) {
                 val s = arr.optString(i)
-                if (s.isNotBlank()) out.add(s)
+                if (s.isNotBlank()) out.add(RedeemCodeEntry(s))
             }
         }
-        out.distinct()
+        out.distinctBy { it.code }
     }
 }

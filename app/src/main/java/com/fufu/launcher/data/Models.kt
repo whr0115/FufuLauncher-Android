@@ -36,6 +36,13 @@ data class FeedItem(
     val content: String = "",
     val url: String = "",
     val banner: String = "",
+    val isBanner: Boolean = false,
+)
+
+data class RedeemCodeEntry(
+    val code: String,
+    val title: String = "",
+    val valid: String = "",
 )
 
 data class InstalledGame(

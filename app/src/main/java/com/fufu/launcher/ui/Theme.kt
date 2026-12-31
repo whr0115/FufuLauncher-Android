@@ -5,12 +5,14 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.draw.clip
+import com.fufu.launcher.ui.glass.liquidCardSurface
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -79,24 +81,34 @@ fun FufuTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = scheme, typography = FufuTypography, content = content)
 }
 
-/** 浅色毛玻璃卡片：高不透明白底 + 细描边 + 圆角，深色文字清晰可读。 */
+/** 液态玻璃卡片：API 33+ 实时折射 + 高光，兼容模式退化为高对比磨砂玻璃。 */
 @Composable
 fun FufuCard(
     modifier: Modifier = Modifier,
     alpha: Float = 1f,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    // 手机竖屏、手机横屏、平板横屏统一液态玻璃卡片（22dp 圆角 + 半透明白 + 淡紫描边）
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = FufuGlass.CardWhite.copy(alpha = alpha)
-        ),
-        border = BorderStroke(1.dp, FufuGlass.CardBorder),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        content = content
-    )
+    val shape = RoundedCornerShape(22.dp)
+    val fallback = Modifier
+        .clip(shape)
+        .background(
+            Brush.verticalGradient(
+                listOf(
+                    FufuGlass.CardWhite.copy(alpha = (alpha * 0.92f).coerceIn(0f, 1f)),
+                    FufuGlass.CardWhite.copy(alpha = (alpha * 0.78f).coerceIn(0f, 1f))
+                )
+            )
+        )
+        .border(BorderStroke(1.dp, FufuGlass.CardBorder), shape)
+    Box(
+        modifier = modifier.liquidCardSurface(
+            shape = shape,
+            fallbackBackground = fallback,
+            tintAlpha = 0.10f * alpha
+        )
+    ) {
+        Column(content = content)
+    }
 }
 
 /** 页面背景的柔和浅色遮罩，让背景插画与浅色卡片过渡自然。 */
@@ -112,28 +124,23 @@ fun FufuBackdrop(modifier: Modifier = Modifier) {
 }
 
 
-/* ===== 自适应缩放：手机横屏整体缩小，平板按宽度放大 =====
+/* ===== 自适应缩放：全横屏，手机横屏整体缩小，平板按宽度放大 =====
    手机横屏的逻辑短边只有 360dp 左右，固定 12~16sp 的字和 16dp 内边距会显得很大；
    这里按屏幕短边算一个统一的缩放系数，折进 Density 的 density 里：
    dp 与 sp 一起按比例变，布局关系不变，等于把整个界面等比缩小/放大。
-   平板横屏（最小宽度 ≥ 600dp）反过来放大到 1.0~1.3 倍，避免字太小。 */
+   平板横屏（最小宽度 ≥ 600dp）放大到 1.0~1.3 倍，避免字太小。 */
 
 const val FUFU_TABLET_SHORT_SIDE = 600f
 const val FUFU_PHONE_SCALE_LAND = 0.62f
-/** 手机竖屏：新版式按正常手机尺寸（1.0）排版，不再整体缩小。 */
-const val FUFU_PHONE_SCALE_PORT = 1.0f
 const val FUFU_TABLET_SCALE_MIN = 1.0f
 const val FUFU_TABLET_SCALE_MAX = 1.3f
 
 fun isFufuTablet(context: Context): Boolean =
     context.resources.configuration.smallestScreenWidthDp >= FUFU_TABLET_SHORT_SIDE
 
-fun fufuScaleFor(shortSideDp: Float, smallestWidthDp: Float, landscape: Boolean): Float {
-    if (smallestWidthDp < FUFU_TABLET_SHORT_SIDE) {
-        return if (landscape) FUFU_PHONE_SCALE_LAND else FUFU_PHONE_SCALE_PORT
-    }
-    val base = if (landscape) shortSideDp / 720f else shortSideDp / 640f
-    return base.coerceIn(FUFU_TABLET_SCALE_MIN, FUFU_TABLET_SCALE_MAX)
+fun fufuScaleFor(shortSideDp: Float, smallestWidthDp: Float): Float {
+    if (smallestWidthDp < FUFU_TABLET_SHORT_SIDE) return FUFU_PHONE_SCALE_LAND
+    return (shortSideDp / 720f).coerceIn(FUFU_TABLET_SCALE_MIN, FUFU_TABLET_SCALE_MAX)
 }
 
 /** 全局自适应根容器：按屏幕短边统一缩放 dp/sp，并叠上用户系统字号（MIUI/荣耀的「字体大小」）。 */
@@ -143,8 +150,7 @@ fun FufuAdaptiveRoot(content: @Composable () -> Unit) {
     val config = context.resources.configuration
     val scale = fufuScaleFor(
         shortSideDp = minOf(config.screenWidthDp, config.screenHeightDp).toFloat().coerceAtLeast(1f),
-        smallestWidthDp = config.smallestScreenWidthDp.toFloat(),
-        landscape = config.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        smallestWidthDp = config.smallestScreenWidthDp.toFloat()
     )
     val base = LocalDensity.current
     val userFont = config.fontScale.coerceIn(0.85f, 1.25f)
@@ -153,14 +159,6 @@ fun FufuAdaptiveRoot(content: @Composable () -> Unit) {
     ) {
         content()
     }
-}
-
-/** 手机竖屏（smallestWidth < 600dp 且竖屏）时，让通用卡片自动换成手机版大圆角浅色卡片。 */
-@Composable
-fun LocalIsPhonePortrait(): Boolean {
-    val config = LocalContext.current.resources.configuration
-    return config.smallestScreenWidthDp < FUFU_TABLET_SHORT_SIDE &&
-        config.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT
 }
 
 /** 取当前 Activity，用于退出等场景。 */
