@@ -6,14 +6,14 @@
     "apkUrl": "https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.16-android/FufuLauncher-Android-v0.1.16.apk",
     "apkSizeMb": 37.0,
     "notes": [
-      "方向跟随设备物理方向：手机/平板横着拿就横屏、竖着拿就竖屏，启动游戏不再强制切方向",
-      "平板与手机横屏统一改为液态玻璃界面：浅粉紫渐变背景、玻璃悬浮侧栏与圆角玻璃卡片",
-      "首次启动检测到 Root 时提示一键安装 120 帧组件：自动测速镜像、下载 LSPosed ZIP 与 vovotool APK、静默安装并跳转 Root 管理器"
+      "方向跟随设备物理方向：手机与平板横着拿就横屏、竖着拿就竖屏，点「启动游戏」不再强制切换启动器方向。",
+      "平板端与手机横屏统一改为液态玻璃界面：浅粉紫渐变背景、玻璃悬浮侧栏、高光描边与 22dp 圆角玻璃卡片。",
+      "首次启动检测到 Root 时弹出提示：点「否」以后不再打扰；点「是」自动测速镜像源（含自建 gh.111240.xyz），下载 LSPosed 模块 ZIP 与 vovotool APK，经 su 静默安装到 Magisk / KernelSU / APatch 并自动跳转 Root 管理器，重启后在 LSPosed 作用域勾选原神即可开 120 帧。"
     ]
   },
   "genshin": {
     "version": "7.3.0",
     "url": "https://fufu.111240.xyz/#download"
   },
-  "updatedAt": "2026-12-31T18:35:00+08:00"
+  "updatedAt": "2026-12-31T18:37:22+08:00"
 }
