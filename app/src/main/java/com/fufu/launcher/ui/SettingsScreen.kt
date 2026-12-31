@@ -167,27 +167,14 @@ fun SettingsScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
             FufuCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        "免责声明与使用须知",
+                        DisclosureText.TITLE,
                         fontSize = 20.sp,
                         lineHeight = 26.sp,
                         fontWeight = FontWeight.Bold,
                         color = FufuColors.Accent
                     )
                     Text(
-                        "本应用是第三方非官方工具，与米哈游及《原神》官方没有任何隶属、合作或授权关系。\n\n" +
-                            "本应用不会、也不引导用户进行以下行为：添加个人账户或输入账号密码、登录他人账号、" +
-                            "解包或修改游戏安装包、破解或绕过官方付费内容、使用外挂或任何影响游戏平衡的功能。" +
-                            "本应用不收集、不上传用户的游戏账号信息，游玩时长、偏好设置等数据只保存在本机。\n\n" +
-                            "本应用的部分功能需要用户自行开启系统权限或借助第三方工具才能使用，包括但不限于：" +
-                            "Root、Bootloader 解锁、Magisk / KernelSU / LSPosed 等框架与帧率模块、无障碍服务、" +
-                            "Shizuku / Axeron / 无线 ADB 授权、米游社网页登录（仅在你主动登录时）。" +
-                            "是否开启、是否继续使用，完全由你自己自愿决定，本应用不做任何强制。\n\n" +
-                            "请充分了解这些操作可能带来的风险：解锁 Bootloader 或获取 Root 可能导致设备保修失效、" +
-                            "数据被清空、系统无法正常更新，部分应用（含游戏）可能无法通过安全检测；" +
-                            "第三方模块与第三方下载镜像由第三方维护，本应用无法保证其内容的安全性与完整性；" +
-                            "使用帧率解锁等修改可能违反游戏用户协议，存在账号被警告、封禁的风险。" +
-                            "以上后果均由使用者自行承担，本应用及开发者不承担任何责任。\n\n" +
-                            "如果你不认同以上内容，请立即停止使用并卸载本应用。",
+                        DisclosureText.BODY,
                         fontSize = 15.sp,
                         lineHeight = 23.sp,
                         color = FufuColors.OnSurfaceText

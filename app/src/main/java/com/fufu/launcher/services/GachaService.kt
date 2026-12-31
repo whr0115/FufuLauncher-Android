@@ -10,9 +10,18 @@ import com.fufu.launcher.data.GachaLogItem
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.util.Locale
 
 object GachaService {
     private const val STORE_FILE = "gacha_records.json"
+
+    /** 导入进度：阶段名 + 细化说明 + 累计条数 + 当前阶段完成度（0~1）。 */
+    data class ImportStep(
+        val stage: String,
+        val detail: String = "",
+        val records: Int = 0,
+        val fraction: Float? = null,
+    )
 
     data class PoolStat(
         val total: Int,
@@ -21,27 +30,45 @@ object GachaService {
         val maxPity: Int,
     )
 
+    /** 不受支持格式的统一后缀，界面据此提供「上报反馈」。 */
+    const val UNSUPPORTED_HINT = "该格式暂不支持，请点击下方「上报反馈」把这份文件发给我们适配。"
+
     /**
-     * 解析导入文本。onProgress 回调「目前已读到的条数」，供界面显示导入进度。
+     * 解析导入文本。onProgress 按阶段回调（读取到第几条、读到哪个时间段），供界面细化展示。
      */
     fun importText(
         text: String,
         defaultUid: String = "",
-        onProgress: ((Int) -> Unit)? = null,
+        onProgress: ((ImportStep) -> Unit)? = null,
     ): Result<List<GachaLogItem>> = runCatching {
         val trimmed = text.trim()
-        require(trimmed.isNotEmpty()) { "文件内容为空" }
+        if (trimmed.isEmpty()) throw IllegalArgumentException("文件内容为空，请确认选对了文件")
         if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
-            parseJson(trimmed, defaultUid, onProgress)
+            onProgress?.invoke(ImportStep("识别格式", "JSON 文件，正在解析结构（${kb(text.length)}）", 0, null))
+            val list = try {
+                parseJson(trimmed, defaultUid, onProgress)
+            } catch (e: Exception) {
+                throw IllegalArgumentException("JSON 解析失败：${e.message ?: e.javaClass.simpleName}。$UNSUPPORTED_HINT")
+            }
+            if (list.isEmpty()) throw IllegalArgumentException("未识别到祈愿记录（支持 UIGF v2/v3/v4、官方 getGachaLog JSON、CSV）。$UNSUPPORTED_HINT")
+            list
         } else {
-            parseCsv(trimmed, defaultUid)
+            onProgress?.invoke(ImportStep("识别格式", "CSV 表格文件，正在逐行解析（${kb(text.length)}）", 0, null))
+            val list = parseCsv(trimmed, defaultUid, onProgress)
+            if (list.isEmpty()) throw IllegalArgumentException("CSV 表头或列格式不受支持。$UNSUPPORTED_HINT")
+            list
         }
     }
 
-    private fun parseJson(text: String, defaultUid: String, onProgress: ((Int) -> Unit)?): List<GachaLogItem> {
+    private fun kb(chars: Int): String =
+        if (chars >= 1024 * 1024) String.format(Locale.US, "%.1f MB", chars / 1048576.0)
+        else String.format(Locale.US, "%.0f KB", chars / 1024.0)
+
+    private fun parseJson(text: String, defaultUid: String, onProgress: ((ImportStep) -> Unit)?): List<GachaLogItem> {
         val out = mutableListOf<GachaLogItem>()
         if (text.startsWith("[")) {
-            appendArray(JSONArray(text), defaultUid, out, onProgress)
+            val arr = JSONArray(text)
+            appendArray(arr, defaultUid, out, onProgress, "记录数组")
             return out
         }
         val obj = JSONObject(text)
@@ -49,13 +76,24 @@ object GachaService {
         // UIGF v4：游戏数据放在 hk4e 数组里（每个 uid 一项），v2/v3 是顶层 list
         val hk4e = obj.optJSONArray("hk4e")
         if (hk4e != null) {
-            for (i in 0 until hk4e.length()) {
+            val accountCount = hk4e.length()
+            onProgress?.invoke(ImportStep("解析 UIGF v4", "识别到 UIGF v4 格式，共 $accountCount 个账号", 0, 0f))
+            for (i in 0 until accountCount) {
                 val acct = hk4e.optJSONObject(i) ?: continue
                 val uid = acct.optString("uid", defaultUid).ifBlank { defaultUid }
                 val list = acct.optJSONArray("list") ?: continue
-                appendArray(list, uid, out, onProgress)
+                onProgress?.invoke(
+                    ImportStep(
+                        "解析 UIGF v4",
+                        "第 ${i + 1} / $accountCount 个账号 · UID ${uid.ifBlank { "未知" }} · 该账号共 ${list.length()} 条",
+                        out.size,
+                        i.toFloat() / accountCount.coerceAtLeast(1)
+                    )
+                )
+                appendArray(list, uid, out, onProgress, "UID ${uid.ifBlank { "未知" }}", (i.toFloat()) / accountCount.coerceAtLeast(1), 1f / accountCount.coerceAtLeast(1))
             }
             if (out.isNotEmpty()) return out
+            onProgress?.invoke(ImportStep("解析 UIGF v4", "hk4e 中没有可用的记录列表，继续尝试其他结构…", out.size, null))
         }
 
         val dataList = obj.optJSONObject("data")?.optJSONArray("list")
@@ -63,7 +101,10 @@ object GachaService {
             ?: obj.optJSONArray("list")
             ?: obj.optJSONArray("gacha_list")
             ?: obj.optJSONArray("items")
-        if (arr != null) appendArray(arr, defaultUid, out, onProgress)
+        if (arr != null) {
+            val label = if (dataList != null) "官方 getGachaLog 记录" else "记录列表"
+            appendArray(arr, defaultUid, out, onProgress, label)
+        }
         return out
     }
 
@@ -71,28 +112,45 @@ object GachaService {
         arr: JSONArray,
         uid: String,
         out: MutableList<GachaLogItem>,
-        onProgress: ((Int) -> Unit)?,
+        onProgress: ((ImportStep) -> Unit)?,
+        label: String,
+        fractionBase: Float = 0f,
+        fractionSpan: Float = 1f,
     ) {
-        for (i in 0 until arr.length()) {
+        val total = arr.length()
+        var latest = ""
+        onProgress?.invoke(ImportStep("逐条读取", "$label：0 / $total 条", out.size, fractionBase))
+        for (i in 0 until total) {
             val o = arr.optJSONObject(i) ?: continue
+            val time = o.optString("time", "")
+            if (time > latest) latest = time
             out.add(
                 GachaLogItem(
                     uid = o.optString("uid", uid).ifBlank { uid },
                     gachaType = o.optString("gacha_type", o.optString("gachaType", "100")).ifBlank { "100" },
                     itemId = o.optString("item_id", o.optString("itemId", "")),
                     count = o.optInt("count", 1),
-                    time = o.optString("time", ""),
+                    time = time,
                     name = o.optString("name", o.optString("item_name", "")),
                     rarity = o.optInt("rank_type", o.optInt("rarity", 0)),
                     id = o.optString("id", o.optString("record_id", "")),
                 )
             )
-            if (onProgress != null && (i + 1) % 50 == 0) onProgress(out.size)
+            if (onProgress != null && ((i + 1) % 50 == 0 || i + 1 == total)) {
+                val tail = if (latest.isNotBlank()) "，读到 ${latest.take(16)}" else ""
+                onProgress(
+                    ImportStep(
+                        "逐条读取",
+                        "$label：${i + 1} / $total 条$tail",
+                        out.size,
+                        fractionBase + fractionSpan * (i + 1).toFloat() / total.coerceAtLeast(1)
+                    )
+                )
+            }
         }
-        onProgress?.invoke(out.size)
     }
 
-    private fun parseCsv(text: String, defaultUid: String): List<GachaLogItem> {
+    private fun parseCsv(text: String, defaultUid: String, onProgress: ((ImportStep) -> Unit)?): List<GachaLogItem> {
         val lines = text.lineSequence().filter { it.isNotBlank() }.toList()
         if (lines.isEmpty()) return emptyList()
         val header = lines.first().split(',').map { it.trim().lowercase() }
@@ -102,20 +160,38 @@ object GachaService {
         val iName = idx("name").takeIf { it >= 0 } ?: 1
         val iRank = idx("rank_type").takeIf { it >= 0 } ?: idx("rarity").takeIf { it >= 0 } ?: 2
         val iTime = idx("time").takeIf { it >= 0 } ?: -1
-        return lines.drop(1).mapNotNull { line ->
+        val data = lines.drop(1)
+        val total = data.size
+        onProgress?.invoke(ImportStep("逐行读取", "CSV 共 $total 行数据", 0, 0f))
+        val out = ArrayList<GachaLogItem>(total)
+        data.forEachIndexed { index, line ->
             val c = line.split(',')
-            if (c.size <= maxOf(iType, iName, iRank)) return@mapNotNull null
-            GachaLogItem(
-                uid = defaultUid,
-                gachaType = c.getOrNull(iType)?.trim() ?: "100",
-                itemId = "",
-                count = 1,
-                time = if (iTime >= 0) c.getOrNull(iTime).orEmpty() else "",
-                name = c.getOrNull(iName)?.trim() ?: "",
-                rarity = c.getOrNull(iRank)?.trim()?.toIntOrNull() ?: 0,
-                id = if (iId >= 0) c.getOrNull(iId)?.trim().orEmpty() else "",
-            )
+            if (c.size > maxOf(iType, iName, iRank)) {
+                out.add(
+                    GachaLogItem(
+                        uid = defaultUid,
+                        gachaType = c.getOrNull(iType)?.trim() ?: "100",
+                        itemId = "",
+                        count = 1,
+                        time = if (iTime >= 0) c.getOrNull(iTime).orEmpty() else "",
+                        name = c.getOrNull(iName)?.trim() ?: "",
+                        rarity = c.getOrNull(iRank)?.trim()?.toIntOrNull() ?: 0,
+                        id = if (iId >= 0) c.getOrNull(iId)?.trim().orEmpty() else "",
+                    )
+                )
+            }
+            if (onProgress != null && ((index + 1) % 200 == 0 || index + 1 == total)) {
+                onProgress(
+                    ImportStep(
+                        "逐行读取",
+                        "已读 ${index + 1} / $total 行（有效 ${out.size} 条）",
+                        out.size,
+                        (index + 1).toFloat() / total.coerceAtLeast(1)
+                    )
+                )
+            }
         }
+        return out
     }
 
     fun load(context: Context): List<GachaLogItem> {

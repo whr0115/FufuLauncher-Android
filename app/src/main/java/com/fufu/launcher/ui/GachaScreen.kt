@@ -1,8 +1,13 @@
 package com.fufu.launcher.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -11,13 +16,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,24 +36,76 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fufu.launcher.data.GachaLogItem
 import com.fufu.launcher.services.GachaService
+import com.fufu.launcher.services.UpdateChecker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
+import java.util.Locale
+
+private fun copyText(context: Context, text: String) {
+    runCatching {
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText("芙芙启动器导入错误", text))
+    }
+}
+
+private fun formatMb(bytes: Long): String =
+    if (bytes >= 1024 * 1024) String.format(Locale.US, "%.1f MB", bytes / 1048576.0)
+    else String.format(Locale.US, "%.0f KB", bytes / 1024.0)
+
+/** 分块读取所选文件并持续回报字节进度，避免大文件看起来像卡死。 */
+private fun readTextWithProgress(context: Context, uri: Uri, onProgress: (Long, Long?) -> Unit): String {
+    val resolver = context.contentResolver
+    val total: Long? = runCatching {
+        resolver.openAssetFileDescriptor(uri, "r")?.use { fd -> fd.length.takeIf { it > 0 } }
+    }.getOrNull() ?: runCatching {
+        resolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
+            if (c.moveToFirst() && !c.isNull(0)) c.getLong(0).takeIf { it > 0 } else null
+        }
+    }.getOrNull()
+
+    val out = ByteArrayOutputStream()
+    val input = resolver.openInputStream(uri) ?: throw IllegalStateException("无法读取所选文件")
+    input.use { inp ->
+        val buf = ByteArray(64 * 1024)
+        var read = 0L
+        var lastReport = 0L
+        while (true) {
+            val n = inp.read(buf)
+            if (n < 0) break
+            out.write(buf, 0, n)
+            read += n
+            val now = System.currentTimeMillis()
+            if (now - lastReport >= 160) {
+                lastReport = now
+                onProgress(read, total)
+            }
+        }
+        onProgress(read, total)
+    }
+    return out.toString("UTF-8")
+}
 
 @Composable
 fun GachaScreen() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
+    val uriHandler = LocalUriHandler.current
     var items by remember { mutableStateOf<List<GachaLogItem>>(emptyList()) }
     var message by remember { mutableStateOf("") }
     var importing by remember { mutableStateOf(false) }
+    var step by remember { mutableStateOf<GachaService.ImportStep?>(null) }
+    var errorText by remember { mutableStateOf("") }
+    var elapsed by remember { mutableStateOf(0) }
 
     // 后台静默抓取到新记录后自动展示，无需任何手动触发
     LaunchedEffect(Unit) {
@@ -56,29 +115,65 @@ fun GachaScreen() {
         }
     }
 
-    /** 后台导入：解析/合并都放到 IO 线程，界面按阶段显示「已读取 N 条」。 */
+    // 导入过程中显示已用时，方便判断大文件读到哪一步
+    LaunchedEffect(importing) {
+        if (importing) {
+            val t0 = System.currentTimeMillis()
+            while (true) {
+                elapsed = ((System.currentTimeMillis() - t0) / 1000).toInt()
+                delay(500L)
+            }
+        } else {
+            elapsed = 0
+        }
+    }
+
+    /** 后台导入：分阶段显示「读取文件 → 识别格式 → 逐条读取 → 合并去重 → 保存」的细化进度。 */
     fun importFrom(uri: Uri) {
         if (importing) return
         importing = true
-        message = "正在读取文件…"
+        errorText = ""
+        message = ""
+        step = GachaService.ImportStep("读取文件", "正在打开文件…", 0, null)
         scope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    val text = context.contentResolver.openInputStream(uri)
-                        ?.use { it.readBytes().toString(Charsets.UTF_8) }
-                        ?: throw IllegalStateException("无法读取所选文件")
+                    val text = readTextWithProgress(context, uri) { read, total ->
+                        val detail = if (total != null && total > 0) {
+                            val pct = (read * 100 / total).toInt().coerceIn(0, 100)
+                            "已读 ${formatMb(read)} / ${formatMb(total)}（$pct%）"
+                        } else {
+                            "已读 ${formatMb(read)}"
+                        }
+                        val frac = if (total != null && total > 0) (read.toFloat() / total).coerceIn(0f, 1f) else null
+                        mainHandler.post { step = GachaService.ImportStep("读取文件", detail, 0, frac) }
+                    }
                     mainHandler.post {
-                        message = "已读取 ${(text.length / 1024).coerceAtLeast(1)} KB，正在解析…"
+                        step = GachaService.ImportStep(
+                            "识别格式",
+                            "文件 ${formatMb(text.length.toLong())}，正在判断 JSON / CSV 结构…",
+                            0, 0f
+                        )
                     }
-                    val imported = GachaService.importText(text) { n ->
-                        mainHandler.post { message = "正在解析：已读取 $n 条记录…" }
+                    val imported = GachaService.importText(text) { s ->
+                        mainHandler.post { step = s }
                     }.getOrThrow()
-                    if (imported.isEmpty()) {
-                        throw IllegalStateException("没找到祈愿记录（支持 UIGF v2/v3/v4、官方记录 JSON、CSV）")
+                    mainHandler.post {
+                        step = GachaService.ImportStep(
+                            "合并去重",
+                            "已读取 ${imported.size} 条，正在与本机记录比对…",
+                            imported.size, null
+                        )
                     }
-                    mainHandler.post { message = "已解析 ${imported.size} 条，正在合并去重…" }
                     val before = GachaService.load(context)
                     val merged = GachaService.merge(before, imported)
+                    mainHandler.post {
+                        step = GachaService.ImportStep(
+                            "保存",
+                            "正在写入本机存储（合并后共 ${merged.size} 条）…",
+                            merged.size, 1f
+                        )
+                    }
                     GachaService.save(context, merged)
                     Triple(imported.size, (merged.size - before.size).coerceAtLeast(0), merged)
                 }
@@ -86,11 +181,28 @@ fun GachaScreen() {
             importing = false
             result.onSuccess { (read, added, merged) ->
                 items = merged
+                step = null
                 message = "导入完成：读取 $read 条，新增 $added 条，当前共 ${merged.size} 条"
             }.onFailure {
-                message = "导入失败：${it.message ?: it.javaClass.simpleName}"
+                step = null
+                errorText = it.message ?: "${it.javaClass.simpleName}：导入失败"
             }
         }
+    }
+
+    /** 反馈：带上版本、机型与具体错误信息，直达 GitHub Issues。 */
+    fun feedbackUrl(err: String): String {
+        val body = buildString {
+            appendLine("**应用版本**：v${UpdateChecker.currentVersionName(context)}")
+            appendLine("**设备**：${Build.MANUFACTURER} ${Build.MODEL} / Android ${Build.VERSION.RELEASE}（API ${Build.VERSION.SDK_INT}）")
+            appendLine()
+            appendLine("**导入提示**：")
+            appendLine(err)
+            appendLine()
+            appendLine("（请把导入失败的那份 JSON 文件直接拖到这里）")
+        }
+        return "https://github.com/whr0115/FufuLauncher-Android/issues/new?title=" +
+            Uri.encode("抽卡记录导入失败 / 格式不支持") + "&body=" + Uri.encode(body)
     }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -112,6 +224,71 @@ fun GachaScreen() {
             if (message.isNotBlank()) {
                 Spacer(Modifier.height(4.dp))
                 Text(message, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+
+        if (importing) {
+            item {
+                val s = step
+                FufuCard(Modifier.fillMaxWidth()) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                s?.stage ?: "准备导入",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text("已用时 $elapsed 秒", fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (!s?.detail.isNullOrBlank()) {
+                            Text(s?.detail.orEmpty(), fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        val frac = s?.fraction
+                        if (frac != null) {
+                            LinearProgressIndicator(
+                                progress = { frac.coerceIn(0f, 1f) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        } else {
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
+                        val records = s?.records ?: 0
+                        if (records > 0) {
+                            Text("已累计解析 $records 条记录", fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        }
+
+        if (errorText.isNotBlank()) {
+            item {
+                FufuCard(Modifier.fillMaxWidth()) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("导入失败", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = FufuColors.StatusBad)
+                        Text(errorText, fontSize = 13.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(onClick = { copyText(context, errorText) }) {
+                                Text("复制错误信息")
+                            }
+                            Button(onClick = {
+                                runCatching { uriHandler.openUri(feedbackUrl(errorText)) }
+                            }) {
+                                Text("上报反馈", fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
             }
         }
 
