@@ -1,19 +1,22 @@
 {
   "launcher": {
-    "versionCode": 17,
-    "versionName": "0.1.16-android",
+    "versionCode": 18,
+    "versionName": "0.1.17-android",
     "url": "https://fufu.111240.xyz/#download",
-    "apkUrl": "https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.16-android/FufuLauncher-Android-v0.1.16.apk",
-    "apkSizeMb": 37.0,
+    "apkUrl": "https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.17-android/FufuLauncher-Android-v0.1.17.apk",
+    "apkSizeMb": 38.6,
     "notes": [
-      "方向跟随设备物理方向：手机与平板横着拿就横屏、竖着拿就竖屏，点「启动游戏」不再强制切换启动器方向。",
-      "平板端与手机横屏统一改为液态玻璃界面：浅粉紫渐变背景、玻璃悬浮侧栏、高光描边与 22dp 圆角玻璃卡片。",
-      "首次启动检测到 Root 时弹出提示：点「否」以后不再打扰；点「是」自动测速镜像源（含自建 gh.111240.xyz），下载 LSPosed 模块 ZIP 与 vovotool APK，经 su 静默安装到 Magisk / KernelSU / APatch 并自动跳转 Root 管理器，重启后在 LSPosed 作用域勾选原神即可开 120 帧。"
+      "全横屏：移除手机竖屏布局，手机与平板统一横屏显示",
+      "参考 MonetSU 实现真液态玻璃侧栏与卡片（折射、模糊、高光、按压跟手），并提供兼容模式开关",
+      "左侧栏顶部显示启动器版本号与本机原神版本号",
+      "设置页置顶「检查更新 / 当前版本」与完整免责声明，保留「关于与许可」入口",
+      "移除首页多余的空「官方活动」卡片，仅保留轮播图与真实资讯",
+      "兑换码按有效期过滤，已过期兑换码不再显示"
     ]
   },
   "genshin": {
     "version": "7.3.0",
     "url": "https://fufu.111240.xyz/#download"
   },
-  "updatedAt": "2026-12-31T18:37:22+08:00"
+  "updatedAt": "2027-01-01T01:07:51+08:00"
 }
