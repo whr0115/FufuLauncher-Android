@@ -61,4 +61,9 @@ class Preferences(context: Context) {
     var glassCompat: Boolean
         get() = sp.getBoolean("glass_compat", false)
         set(value) = sp.edit().putBoolean("glass_compat", value).apply()
+
+    /** 首次启动组件自检页是否已完成（完成后才进入更新检查与 Root 检测）。 */
+    var bootComponentsDone: Boolean
+        get() = sp.getBoolean("boot_components_done", false)
+        set(value) = sp.edit().putBoolean("boot_components_done", value).apply()
 }

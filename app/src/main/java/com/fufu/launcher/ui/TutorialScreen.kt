@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -191,6 +192,7 @@ private fun brandSteps(d: DeviceCheck): List<String> {
 fun TutorialScreen() {
     val context = LocalContext.current
     var check by remember { mutableStateOf<DeviceCheck?>(null) }
+    var kernel by remember { mutableStateOf("") }
     var probing by remember { mutableStateOf(true) }
     var results by remember { mutableStateOf<Map<String, Long?>>(emptyMap()) }
     var testing by remember { mutableStateOf(false) }
@@ -200,6 +202,7 @@ fun TutorialScreen() {
     suspend fun probeOnce() {
         probing = true
         check = withContext(Dispatchers.IO) { DeviceInspector.probe(context) }
+        kernel = withContext(Dispatchers.IO) { readKernelRelease() }
         probing = false
     }
 
@@ -233,6 +236,8 @@ fun TutorialScreen() {
         check?.let { d ->
             item { BrandUnlockCard(d) }
         }
+
+        item { TempRootCard(kernel) }
 
         item { CommonStepsCard() }
 
@@ -542,6 +547,45 @@ private fun RiskCard() {
                 "使用第三方模块修改游戏属于非官方行为，存在被游戏风控、警告或封号的风险，后果自负。",
                 "刷机有变砖风险，请严格按系统版本对应的镜像操作。"
             ).forEach { Text(it, fontSize = 12.sp) }
+        }
+    }
+}
+
+/** 内核 5 系 / 6 系临时 Root 中文详细教程与「月虹」官方入口。 */
+@Composable
+private fun TempRootCard(kernel: String) {
+    val context = LocalContext.current
+    val supported = supportsTempRoot(kernel)
+    FufuCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                "临时 Root 与「月虹」",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = FufuColors.Accent
+            )
+            Text(
+                if (supported) {
+                    "ADB 读取内核：$kernel —— 内核 5 系 / 6 系，支持免解 BL 的临时 Root（重启即失效）。"
+                } else {
+                    "当前内核：${kernel.ifBlank { "未读取到" }}。内核 5 系 / 6 系设备可尝试免解 BL 的临时 Root。"
+                },
+                fontSize = 12.sp,
+                color = FufuColors.OnSurfaceText
+            )
+            if (supported) {
+                Button(onClick = { openUrl(context, TEMP_ROOT_TUTORIAL_URL) }) {
+                    Text("临时 Root 中文教程", fontSize = 12.sp)
+                }
+            }
+            OutlinedButton(onClick = { openUrl(context, YUEHONG_URL) }) {
+                Text("月虹（提权助手官方站点）", fontSize = 12.sp)
+            }
+            Text(
+                "仅供自有或已获授权设备调试使用，操作前请备份数据；临时权限重启后自动回收。",
+                fontSize = 11.sp,
+                color = FufuColors.OnSurfaceSub
+            )
         }
     }
 }

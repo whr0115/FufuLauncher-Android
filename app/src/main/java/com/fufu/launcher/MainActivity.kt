@@ -8,6 +8,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -15,6 +19,7 @@ import com.fufu.launcher.data.Preferences
 import com.fufu.launcher.services.DiagnosticLog
 import com.fufu.launcher.services.GachaCapture
 import com.fufu.launcher.services.ShizukuBridge
+import com.fufu.launcher.ui.BootComponentsHost
 import com.fufu.launcher.ui.FufuAdaptiveRoot
 import com.fufu.launcher.ui.FufuTheme
 import com.fufu.launcher.ui.MainScreen
@@ -58,9 +63,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             FufuTheme {
                 FufuAdaptiveRoot {
-                    // 启动自检：更新检查 + 首次启动 Root 120 帧模块引导
-                    UpdateHost(prefs)
-                    RootModuleHost(prefs)
+                    // 首次启动：先组件自检 → 完成后再更新检查与 Root 120 帧模块引导
+                    var bootDone by remember { mutableStateOf(prefs.bootComponentsDone) }
+                    BootComponentsHost(prefs, onRequestShizuku = ::requestShizuku) { bootDone = true }
+                    if (bootDone) {
+                        UpdateHost(prefs)
+                        RootModuleHost(prefs)
+                    }
                     MainScreen(prefs = prefs, onRequestShizuku = ::requestShizuku)
                 }
             }

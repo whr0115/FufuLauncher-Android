@@ -100,13 +100,15 @@ fun FufuCard(
             )
         )
         .border(BorderStroke(1.dp, FufuGlass.CardBorder), shape)
-    Box(
-        modifier = modifier.liquidCardSurface(
-            shape = shape,
-            fallbackBackground = fallback,
-            tintAlpha = 0.10f * alpha
+    Box(modifier) {
+        // 玻璃修饰符只挂在空 Box 上，内容作为兄弟层，避免裁剪与自引用
+        Box(
+            Modifier.matchParentSize().liquidCardSurface(
+                shape = shape,
+                fallbackBackground = fallback,
+                tintAlpha = 0.10f * alpha
+            )
         )
-    ) {
         Column(content = content)
     }
 }

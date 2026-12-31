@@ -85,18 +85,21 @@ fun MainScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
     ProvideLiquidBackdrop(enabled = !prefs.glassCompat) {
         val backdrop = LocalLiquidBackdrop.current
         val glassEnabled = LocalLiquidGlassEnabled.current
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(FufuGlass.BgTop, FufuGlass.BgMid, FufuGlass.BgBottom)))
-                .background(
-                    Brush.radialGradient(
-                        listOf(Color(0x3AEE6FB4), Color(0x1AC86AD8), Color.Transparent),
-                        radius = 1100f
+        Box(Modifier.fillMaxSize()) {
+            // 采集层：只含纯背景渐变与光晕，绝不包含任何玻璃组件
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Brush.verticalGradient(listOf(FufuGlass.BgTop, FufuGlass.BgMid, FufuGlass.BgBottom)))
+                    .background(
+                        Brush.radialGradient(
+                            listOf(Color(0x3AEE6FB4), Color(0x1AC86AD8), Color.Transparent),
+                            radius = 1100f
+                        )
                     )
-                )
-                .asLiquidBackground()
-        ) {
+                    .asLiquidBackground()
+            )
+            // 玻璃层：侧栏与内容卡片位于采集层之外，避免自引用渲染递归（Android 16 闪退根因）
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val contentMaxW = maxWidth.coerceAtMost(1100.dp)
                 Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center) {
