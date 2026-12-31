@@ -85,7 +85,7 @@ fun PhoneMainScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
         Column(Modifier.fillMaxSize()) {
             // 页面内容（首页自带顶栏；其余页面自带标题）
             Column(Modifier.fillMaxWidth().weight(1f)) {
-                Box(Modifier.fillMaxWidth().weight(1f)) {
+                Box(Modifier.fillMaxWidth().weight(1f).padding(bottom = 10.dp)) {
                     when (tab) {
                         Tab.HOME -> PhoneHomeScreen(prefs)
                         Tab.GAMES -> GameScreen(prefs, onRequestShizuku)

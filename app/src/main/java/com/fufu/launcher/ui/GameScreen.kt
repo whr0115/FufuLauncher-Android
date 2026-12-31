@@ -175,16 +175,9 @@ fun GameScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
                     Spacer(Modifier.height(4.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = {
-                            // 手机竖屏：先切横屏主机模式，进入横屏后由 PhoneLandscapeHost 自动拉起游戏；
-                            // 平板横屏：保持原来的直接启动。
-                            if (context.resources.configuration.smallestScreenWidthDp < FUFU_TABLET_SHORT_SIDE &&
-                                context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT
-                            ) {
-                                enterPhoneLandscapeHost(context, prefs)
-                            } else {
-                                status = ShizukuBridge.launchGame(pkg)
-                                    .fold({ "已发送启动指令：${GamePackages.labelOf(pkg)}" }, { "启动失败：${it.message}" })
-                            }
+                            // 方向跟随物理方向，不强制切换启动器；直接拉起游戏
+                            status = ShizukuBridge.launchGame(pkg)
+                                .fold({ "已发送启动指令：${GamePackages.labelOf(pkg)}" }, { "启动失败：${it.message}" })
                         }, Modifier.weight(1f)) { Text("启动游戏") }
                         Button(onClick = {
                             status = if (ShizukuBridge.keepAlive(context, listOf(pkg))) {

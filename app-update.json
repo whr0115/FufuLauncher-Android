@@ -1,20 +1,19 @@
 {
   "launcher": {
-    "versionCode": 16,
-    "versionName": "0.1.15-android",
+    "versionCode": 17,
+    "versionName": "0.1.16-android",
     "url": "https://fufu.111240.xyz/#download",
-    "apkUrl": "https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.15-android/FufuLauncher-Android-v0.1.15.apk",
+    "apkUrl": "https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.16-android/FufuLauncher-Android-v0.1.16.apk",
     "apkSizeMb": 37.0,
     "notes": [
-      "手机端改为竖屏版式，参考「3 月 7 小助手」：浅粉紫渐变背景、大圆角玻璃卡片、状态胶囊与底部液态玻璃导航栏。",
-      "平板端保持原有横屏版式；手机上点「启动游戏」自动切横屏并拉起原神，从游戏返回后可一键回竖屏。",
-      "启动自动连接服务器检测更新；发现新版本后弹窗确认，不再跳网页，直接列出 9 条实测可用的 GitHub 镜像（含芙芙自建 gh.111240.xyz）并显示测速，选好后应用内下载。",
-      "下载完成后优先通过 Shizuku / ADB 静默安装；未授权时申请「安装未知应用」权限并调用系统安装器。支持换线路重试、进度显示与 APK 完整性校验。"
+      "方向跟随设备物理方向：手机/平板横着拿就横屏、竖着拿就竖屏，启动游戏不再强制切方向",
+      "平板与手机横屏统一改为液态玻璃界面：浅粉紫渐变背景、玻璃悬浮侧栏与圆角玻璃卡片",
+      "首次启动检测到 Root 时提示一键安装 120 帧组件：自动测速镜像、下载 LSPosed ZIP 与 vovotool APK、静默安装并跳转 Root 管理器"
     ]
   },
   "genshin": {
     "version": "7.3.0",
     "url": "https://fufu.111240.xyz/#download"
   },
-  "updatedAt": "2026-12-30T21:30:21+08:00"
+  "updatedAt": "2026-12-31T18:35:00+08:00"
 }

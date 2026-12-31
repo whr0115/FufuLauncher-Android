@@ -105,12 +105,13 @@ fun PhoneHomeScreen(prefs: Preferences) {
     val adbAvailable = ShizukuBridge.isAvailable()
     val pkg = prefs.selectedGamePackage
     val label = GamePackages.labelOf(pkg)
+    var launchMsg by remember { mutableStateOf("") }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().navigationBarsPadding(),
+        modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp
+            start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp
         )
     ) {
         // 1) 顶部状态胶囊
@@ -214,8 +215,9 @@ fun PhoneHomeScreen(prefs: Preferences) {
                     .clip(RoundedCornerShape(50))
                     .background(Brush.horizontalGradient(listOf(FufuGlass.AccentStart, FufuGlass.AccentEnd)))
                     .clickable {
-                        // 手机端：切横屏主机模式，游戏会在进入横屏后自动拉起（不用点两次）
-                        enterPhoneLandscapeHost(context, prefs)
+                        // 方向跟随物理方向，不强制切换；直接拉起游戏（原神自己会横屏）
+                        val r = ShizukuBridge.launchGame(pkg)
+                        launchMsg = r.fold({ "已发送启动指令：正在打开 $label" }, { "启动失败：${it.message}" })
                     }
                     .padding(vertical = 14.dp),
                 contentAlignment = Alignment.Center
@@ -226,6 +228,10 @@ fun PhoneHomeScreen(prefs: Preferences) {
                 )
             }
             Spacer(Modifier.height(4.dp))
+            if (launchMsg.isNotBlank()) {
+                Text(launchMsg, fontSize = 11.sp, color = FufuColors.Accent)
+                Spacer(Modifier.height(4.dp))
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(
                     modifier = Modifier

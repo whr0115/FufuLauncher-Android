@@ -86,20 +86,14 @@ fun FufuCard(
     alpha: Float = 1f,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    // 手机竖屏：换成参考三月七小助手的大圆角浅色玻璃卡片（22dp 圆角 + 淡紫描边），
-    // 平板横屏保持原来的 14dp 卡片不动。
-    val phonePortrait = LocalIsPhonePortrait()
+    // 手机竖屏、手机横屏、平板横屏统一液态玻璃卡片（22dp 圆角 + 半透明白 + 淡紫描边）
     Card(
         modifier = modifier,
-        shape = RoundedCornerShape(if (phonePortrait) 22.dp else 14.dp),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (phonePortrait) FufuGlass.CardWhite.copy(alpha = alpha)
-            else FufuColors.SurfaceLight.copy(alpha = alpha)
+            containerColor = FufuGlass.CardWhite.copy(alpha = alpha)
         ),
-        border = BorderStroke(
-            1.dp,
-            if (phonePortrait) FufuGlass.CardBorder else Color(0x33000000)
-        ),
+        border = BorderStroke(1.dp, FufuGlass.CardBorder),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         content = content
     )

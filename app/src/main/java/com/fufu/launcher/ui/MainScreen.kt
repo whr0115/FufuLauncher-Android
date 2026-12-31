@@ -2,6 +2,7 @@ package com.fufu.launcher.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,6 +42,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -61,128 +64,166 @@ enum class Tab(val label: String, val icon: ImageVector) {
     SETTINGS("设置", Icons.Rounded.Settings),
 }
 
-/** 横屏主框架：全屏官方背景图 + 半透明遮罩 + 左侧 NavigationView 风格侧边栏。 */
+/**
+ * 横屏主框架：浅粉紫渐变背景 + 液态玻璃悬浮左侧导航栏 + 玻璃卡片内容区。
+ * 手机横屏与平板横屏统一使用这套液态玻璃效果。
+ */
 @Composable
 fun MainScreen(prefs: Preferences, onRequestShizuku: () -> Unit) {
     var tab by remember { mutableStateOf(Tab.HOME) }
 
-    Box(Modifier.fillMaxSize()) {
-        Image(
-            painter = painterResource(R.drawable.bg),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(FufuGlass.BgTop, FufuGlass.BgMid, FufuGlass.BgBottom)))
+    ) {
+        // 柔和光晕，让液态玻璃的透感更明显
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.radialGradient(
+                        listOf(Color(0x3AEE6FB4), Color(0x1AC86AD8), Color.Transparent),
+                        radius = 1100f
+                    )
+                )
         )
-        FufuBackdrop(Modifier.fillMaxSize())
 
         BoxWithConstraints(Modifier.fillMaxSize()) {
-        // 宽屏下内容别拉得太散：大平板（1200dp+）时限制内容宽度并居中留白。
-        val contentMaxW = maxWidth.coerceAtMost(1100.dp)
-        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center) {
-            Row(Modifier.width(contentMaxW).fillMaxHeight()) {
-            // 左侧导航栏（对应原版 NavigationView PaneDisplayMode="Left"）
-            Column(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .width(104.dp)
-                    .background(FufuColors.SurfaceLight)
-                    .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
-                    .padding(vertical = 8.dp, horizontal = 5.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.icon),
-                    contentDescription = "芙芙启动器",
-                    modifier = Modifier.size(38.dp).clip(RoundedCornerShape(10.dp))
-                )
-                Spacer(Modifier.height(2.dp))
-                Text("芙芙启动器", fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface)
-                Spacer(Modifier.height(6.dp))
-                Tab.values().forEach { t ->
-                    val selected = tab == t
-                    Box(
+            val contentMaxW = maxWidth.coerceAtMost(1100.dp)
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center) {
+                Row(Modifier.width(contentMaxW).fillMaxHeight()) {
+                    // 液态玻璃左侧导航栏
+                    Column(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                            .heightIn(min = 44.dp)
-                            .padding(vertical = 2.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(
-                                if (selected) FufuColors.CardButton.copy(alpha = 0.9f)
-                                else Color.Transparent
+                            .fillMaxHeight()
+                            .padding(vertical = 10.dp, horizontal = 10.dp)
+                            .width(104.dp)
+                            .shadow(
+                                18.dp, RoundedCornerShape(24.dp), clip = false,
+                                ambientColor = FufuGlass.BarShadow, spotColor = FufuGlass.BarShadow
                             )
-                            .clickable { tab = t },
-                        contentAlignment = Alignment.Center
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(Brush.verticalGradient(listOf(FufuGlass.BarTop, FufuGlass.BarBottom)))
+                            .border(1.dp, FufuGlass.BarBorder, RoundedCornerShape(24.dp))
+                            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+                            .padding(vertical = 8.dp, horizontal = 5.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        if (selected) {
-                            Box(
-                                Modifier.align(Alignment.CenterStart)
-                                    .width(3.dp).height(24.dp)
-                                    .background(FufuColors.Accent, RoundedCornerShape(2.dp))
-                            )
-                        }
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(t.icon, contentDescription = t.label,
-                                tint = if (selected) FufuColors.Accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(20.dp))
-                            Spacer(Modifier.height(2.dp))
-                            Text(t.label, fontSize = 10.sp,
-                                color = if (selected) MaterialTheme.colorScheme.onSurface
-                                else MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
-            }
-
-            // 右侧内容区
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(start = 12.dp, top = 12.dp, end = 16.dp, bottom = 8.dp)
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().height(34.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(tab.label, style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                    Box(
-                        modifier = Modifier.clip(RoundedCornerShape(20.dp))
-                            .background(FufuColors.SurfaceLight)
-                            .clickable { tab = Tab.SETTINGS }
-                            .padding(horizontal = 12.dp, vertical = 4.dp)
-                    ) {
-                        // 读一下 statusVersion，Binder 掉线/恢复时这里会自动刷新
-                        ShizukuBridge.statusVersion.intValue
-                        val ok = ShizukuBridge.hasPermission()
-                        val available = ShizukuBridge.isAvailable()
-                        Text(
-                            text = when {
-                                ok -> "● ADB 已连接"
-                                available -> "○ ADB 未授权 · 点此授权"
-                                else -> "○ ADB 已断开 · 点此查看"
-                            },
-                            fontSize = 11.sp,
-                            color = if (ok) FufuColors.StatusOk else FufuColors.StatusBad
+                        // 顶部高光
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(2.dp)
+                                .background(
+                                    Brush.horizontalGradient(
+                                        listOf(Color(0x00FFFFFF), Color(0xCCFFFFFF), Color(0x00FFFFFF))
+                                    )
+                                )
                         )
+                        Image(
+                            painter = painterResource(R.drawable.icon),
+                            contentDescription = "芙芙启动器",
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            "芙芙启动器",
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = FufuColors.OnSurfaceText
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Tab.values().forEach { t ->
+                            val selected = tab == t
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                                    .heightIn(min = 44.dp)
+                                    .padding(vertical = 2.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(
+                                        if (selected) Brush.verticalGradient(
+                                            listOf(Color(0x33EE6FB4), Color(0x1FC86AD8))
+                                        ) else Brush.verticalGradient(
+                                            listOf(Color.Transparent, Color.Transparent)
+                                        )
+                                    )
+                                    .clickable { tab = t },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Icon(
+                                        t.icon, contentDescription = t.label,
+                                        tint = if (selected) FufuColors.Accent else FufuColors.OnSurfaceSub,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(Modifier.height(2.dp))
+                                    Text(
+                                        t.label, fontSize = 10.sp,
+                                        color = if (selected) FufuColors.OnSurfaceText else FufuColors.OnSurfaceSub
+                                    )
+                                }
+                            }
+                        }
                     }
-                }
-                Spacer(Modifier.height(8.dp))
-                Box(Modifier.fillMaxSize().weight(1f)) {
-                    when (tab) {
-                        Tab.HOME -> HomeScreen(prefs)
-                        Tab.GAMES -> GameScreen(prefs, onRequestShizuku)
-                        Tab.ACCOUNT -> AccountScreen(prefs, onRequestShizuku)
-                        Tab.GACHA -> GachaScreen()
-                        Tab.TUTORIAL -> TutorialScreen()
-                        Tab.SETTINGS -> SettingsScreen(prefs, onRequestShizuku)
+
+                    // 右侧内容区
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(start = 12.dp, top = 12.dp, end = 16.dp, bottom = 8.dp)
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().height(34.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                tab.label,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = FufuColors.OnSurfaceText
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .background(Brush.verticalGradient(listOf(FufuGlass.BarTop, FufuGlass.BarBottom)))
+                                    .border(1.dp, FufuGlass.BarBorder, RoundedCornerShape(20.dp))
+                                    .clickable { tab = Tab.SETTINGS }
+                                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                            ) {
+                                ShizukuBridge.statusVersion.intValue
+                                val ok = ShizukuBridge.hasPermission()
+                                val available = ShizukuBridge.isAvailable()
+                                Text(
+                                    text = when {
+                                        ok -> "● ADB 已连接"
+                                        available -> "○ ADB 未授权 · 点此授权"
+                                        else -> "○ ADB 已断开 · 点此查看"
+                                    },
+                                    fontSize = 11.sp,
+                                    color = if (ok) FufuColors.StatusOk else FufuColors.StatusBad
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Box(Modifier.fillMaxSize().weight(1f)) {
+                            when (tab) {
+                                Tab.HOME -> HomeScreen(prefs)
+                                Tab.GAMES -> GameScreen(prefs, onRequestShizuku)
+                                Tab.ACCOUNT -> AccountScreen(prefs, onRequestShizuku)
+                                Tab.GACHA -> GachaScreen()
+                                Tab.TUTORIAL -> TutorialScreen()
+                                Tab.SETTINGS -> SettingsScreen(prefs, onRequestShizuku)
+                            }
+                        }
                     }
                 }
             }
-            }
-        }
         }
     }
 }

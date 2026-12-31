@@ -59,4 +59,9 @@ class Preferences(context: Context) {
     var phoneLandscapeHost: Boolean
         get() = sp.getBoolean("phone_landscape_host", false)
         set(value) = sp.edit().putBoolean("phone_landscape_host", value).apply()
+
+    /** 首次启动是否已询问过「检测到 Root，是否自动安装 120 帧模块」。 */
+    var rootModulePromptDone: Boolean
+        get() = sp.getBoolean("root_module_prompt_done", false)
+        set(value) = sp.edit().putBoolean("root_module_prompt_done", value).apply()
 }
