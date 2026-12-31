@@ -1,22 +1,20 @@
 {
   "launcher": {
-    "versionCode": 18,
-    "versionName": "0.1.17-android",
+    "versionCode": 19,
+    "versionName": "0.1.18-android",
     "url": "https://fufu.111240.xyz/#download",
-    "apkUrl": "https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.17-android/FufuLauncher-Android-v0.1.17.apk",
+    "apkUrl": "https://github.com/whr0115/FufuLauncher-Android/releases/download/v0.1.18-android/FufuLauncher-Android-v0.1.18.apk",
     "apkSizeMb": 38.6,
     "notes": [
-      "全横屏：移除手机竖屏布局，手机与平板统一横屏显示",
-      "参考 MonetSU 实现真液态玻璃侧栏与卡片（折射、模糊、高光、按压跟手），并提供兼容模式开关",
-      "左侧栏顶部显示启动器版本号与本机原神版本号",
-      "设置页置顶「检查更新 / 当前版本」与完整免责声明，保留「关于与许可」入口",
-      "移除首页多余的空「官方活动」卡片，仅保留轮播图与真实资讯",
-      "兑换码按有效期过滤，已过期兑换码不再显示"
+      "修复 Android 16（API 36）启动闪退：重构液态玻璃采集层与玻璃组件层级，消除自引用渲染递归；升级 Kyant0 backdrop 至 1.0.4",
+      "新增首次启动组件自检页：检测启动器本体、原神/云原神、Shizuku/Axeron、Java 四项，清空多余空位；完成后再进入更新检查与 Root 检测",
+      "通过 ADB 读取内核版本，5 系 / 6 系内核提示支持临时 Root，内置中文详细教程与「月虹」官方入口",
+      "教程页同步加入「临时 Root 与月虹」卡片，方便随时查看"
     ]
   },
   "genshin": {
     "version": "7.3.0",
     "url": "https://fufu.111240.xyz/#download"
   },
-  "updatedAt": "2027-01-01T01:07:51+08:00"
+  "updatedAt": "2027-01-01T01:21:08+08:00"
 }
