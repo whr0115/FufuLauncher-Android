@@ -461,6 +461,15 @@
   </div>
 </footer>
 
+<!-- 轻量访问统计：上报到自建统计端点（不采样、仅记录域名/IP/UA/时间） -->
+<script>
+(function () {
+  var q = 'h=' + encodeURIComponent(location.host) + '&p=' + encodeURIComponent(location.pathname) + '&_=' + Date.now();
+  var u = 'https://gh.111240.xyz/__hit?' + q;
+  try { if (navigator.sendBeacon && navigator.sendBeacon(u, '')) return; } catch (e) {}
+  try { new Image().src = u; } catch (e) {}
+})();
+</script>
 <script src="assets/js/download-route.js" defer></script>
 <script src="app.js" defer></script>
 </body>
